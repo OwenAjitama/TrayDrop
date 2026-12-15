@@ -438,7 +438,11 @@ namespace TrayDrop.Views
             {
                 _materialInnerOutline.Path = _offscreenMaterialOutline;
             }
-            TrayBackdrop.CornerRadius = new CornerRadius(showPillMaterial ? CollapsedHandleCornerRadius : 24);
+            if (!showPillMaterial)
+            {
+                TrayBackdrop.Margin = new Thickness(0);
+                TrayBackdrop.CornerRadius = new CornerRadius(24);
+            }
             TrayBackdropClip.Visibility = hasMaterial ? Visibility.Visible : Visibility.Collapsed;
             TrayEdge.Visibility = showExpandedMaterial ? Visibility.Visible : Visibility.Collapsed;
             TraySurface.Background = showExpandedMaterial ? null : _trayFill;
@@ -858,16 +862,9 @@ namespace TrayDrop.Views
             CollapsedHandlePill.Height = _settings.IndicatorSide == "Top"
                 ? GetCollapsedPillThickness()
                 : GetCollapsedPillLength();
-            UpdateCollapsedMaterialEdge();
             CollapsedHandlePill.Opacity = DefaultCollapsedHandleOpacity;
-            CollapsedHandlePill.HorizontalAlignment = _settings.IndicatorSide == "Left"
-                ? HorizontalAlignment.Left
-                : _settings.IndicatorSide == "Right"
-                    ? HorizontalAlignment.Right
-                    : HorizontalAlignment.Center;
-            CollapsedHandlePill.VerticalAlignment = _settings.IndicatorSide == "Top"
-                ? VerticalAlignment.Top
-                : VerticalAlignment.Center;
+            CollapsedHandlePill.HorizontalAlignment = HorizontalAlignment.Center;
+            CollapsedHandlePill.VerticalAlignment = VerticalAlignment.Center;
             CollapsedHandlePill.Margin = new Thickness(0);
             CollapsedHandleIcon.Glyph = _settings.IndicatorSide switch
             {
@@ -898,16 +895,14 @@ namespace TrayDrop.Views
             {
                 var clientWidth = ToEffectiveOffset(_appWindow.Size.Width);
                 var clientHeight = ToEffectiveOffset(_appWindow.Size.Height);
-                var left = _settings.IndicatorSide switch
-                {
-                    "Left" => 0,
-                    "Top" => (clientWidth - width) / 2,
-                    _ => clientWidth - width
-                };
-                var top = _settings.IndicatorSide == "Top" ? 0 : (clientHeight - height) / 2;
                 var inset = 2 * pixel;
+                var left = Math.Max(0, (clientWidth - width) / 2) + inset;
+                var top = Math.Max(0, (clientHeight - height) / 2) + inset;
+                // Give the native material the same centered bounds and radius as the inner rim.
+                TrayBackdrop.Margin = new Thickness(left, top, left, top);
+                TrayBackdrop.CornerRadius = new CornerRadius(radius - pixel);
                 _materialInnerOutline.Path = new CompositionPath(CanvasGeometry.CreateRoundedRectangle(
-                    null, (float)(left + inset), (float)(top + inset),
+                    null, (float)left, (float)top,
                     (float)(width - 2 * inset), (float)(height - 2 * inset),
                     (float)(radius - pixel), (float)(radius - pixel)));
             }
