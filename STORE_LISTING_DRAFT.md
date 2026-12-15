@@ -75,6 +75,32 @@ TrayDrop is designed for people who frequently move files between File Explorer,
 
 ## Suggested screenshots list
 
+### Version 0.3.0 screenshot routing
+
+Retain the existing desktop screenshots and their order. The previous upload sets are [Simplified Chinese](portfolio/Store-Minimal/zh-CN/Upload) and [English](portfolio/Store-Minimal/en-US/Upload). Use the Simplified Chinese set only on the mainland China listing. Reuse the English set for Taiwan, Hong Kong, Macau, Singapore, French and other listings, including the worldwide fallback and any Chinese listing shared across markets.
+
+### Version 0.3.0 update notes
+
+#### 简体中文
+
+- 修复多屏停靠。托盘记住所在显示器，自适应上下、左右、错位排列和不同缩放。可开启「在所有屏幕上同时显示托盘」，从任一屏幕的浮标访问同一份暂存文件。
+- 收起箭头沿停靠边缘对准浮标。展开和收起从浮标原位过渡，修复首帧闪现、拖动矩形外框和浮标圆角不对称。改进跨屏拖动、四边和四角缩放，并可选择延时收起或仅手动收起。
+- 默认采用云母 Alt，也可选择云母、亚克力、薄亚克力或纯色。展开、失焦和收起时均应用选定材质，必要时跟随系统主题回退到纯色。
+- 优化搜索、筛选、多选、文件暂存和 ZIP／文件夹导出。增加导出反馈和位置入口，可撤销从托盘移除的操作。改进快捷键录制、冲突提示、键盘导航和局域网设置。
+- 应用和 EXE 安装器支持 21 种语言，包含繁体中文。新增巴西葡萄牙语、意大利语、荷兰语、波兰语、土耳其语、印尼语、越南语、泰语、阿拉伯语、印地语和孟加拉语。阿拉伯语支持从右向左布局。
+- 文件预览日期和局域网提示跟随应用语言，统一法语托盘术语。Windows 显示名称按地区选择，中国大陆显示「TrayDrop 暂寄」，其他地区显示「TrayDrop」。
+
+#### English
+
+- Docking remembers the correct display across mixed DPI, rearranged screens and monitor changes. An optional handle on each display opens the same shared tray and file list.
+- The collapse arrow now aligns with the handle. Fixed the first-frame flash, unwanted drag outline and uneven handle corners. Improved cross-screen dragging, eight-way resizing and delayed or manual collapse.
+- Mica Alt is the default. Choose Mica, Acrylic, Thin Acrylic or Solid. The selected material also applies when the tray is inactive or collapsed, with a theme-aware solid fallback.
+- Improved search, filters, selection, file capture and ZIP/folder export. Exports provide progress and a link to the destination. You can undo removing staged items. Shortcut recording, conflict feedback, keyboard navigation and LAN settings are clearer.
+- The app and EXE installer support 21 languages. Newly covered: Brazilian Portuguese, Italian, Dutch, Polish, Turkish, Indonesian, Vietnamese, Thai, Arabic, Hindi and Bengali. Arabic supports right-to-left layout.
+- Preview dates and LAN messages respect your selected language. French tray terminology is consistent. Windows uses the regional name in mainland China and TrayDrop everywhere else.
+
+### Existing screenshot coverage
+
 1. First-run welcome window with TrayDrop branding.
 2. Empty expanded edge tray with the product logo.
 3. Tray containing image, document, PDF, audio, text, and folder cards.

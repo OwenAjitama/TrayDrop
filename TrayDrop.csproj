@@ -13,7 +13,7 @@
     <EnableMsixTooling>true</EnableMsixTooling>
     <Nullable>enable</Nullable>
     <ApplicationIcon>Assets\FileTray.ico</ApplicationIcon>
-    <Version>0.2.1</Version>
+    <Version>0.3.0</Version>
     <DefaultItemExcludes>$(DefaultItemExcludes);artifacts/**;portfolio/**;docs/**;scripts/**</DefaultItemExcludes>
   </PropertyGroup>
   <PropertyGroup Condition="'$(WindowsPackageType)' == 'None'">
