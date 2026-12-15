@@ -5,7 +5,6 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:primitives="using:Microsoft.UI.Xaml.Controls.Primitives"
     mc:Ignorable="d"
     Title="设置">
 
@@ -20,35 +19,13 @@
         Loaded="OnSettingsContentLoaded">
         <Grid.Resources>
             <Style TargetType="TextBlock">
-                <Setter Property="FontFamily" Value="Microsoft YaHei UI" />
+                <Setter Property="TextWrapping" Value="Wrap" />
             </Style>
             <Style TargetType="ComboBox">
-                <Setter Property="FontFamily" Value="Microsoft YaHei UI" />
                 <Setter Property="HorizontalAlignment" Value="Stretch" />
-            </Style>
-            <Style TargetType="ComboBoxItem">
-                <Setter Property="FontFamily" Value="Microsoft YaHei UI" />
-            </Style>
-            <Style TargetType="Button">
-                <Setter Property="FontFamily" Value="Microsoft YaHei UI" />
             </Style>
             <Style TargetType="Slider">
                 <Setter Property="HorizontalAlignment" Value="Stretch" />
-            </Style>
-            <Style TargetType="primitives:Thumb">
-                <Setter Property="Width" Value="18" />
-                <Setter Property="Height" Value="18" />
-                <Setter Property="Template">
-                    <Setter.Value>
-                        <ControlTemplate TargetType="primitives:Thumb">
-                            <Border
-                                Background="{ThemeResource AccentFillColorDefaultBrush}"
-                                BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
-                                BorderThickness="1"
-                                CornerRadius="9" />
-                        </ControlTemplate>
-                    </Setter.Value>
-                </Setter>
             </Style>
         </Grid.Resources>
 
@@ -57,7 +34,7 @@
             IsBackButtonVisible="Collapsed"
             IsSettingsVisible="False"
             PaneDisplayMode="Left"
-            OpenPaneLength="190"
+            OpenPaneLength="220"
             SelectionChanged="OnNavigationSelectionChanged">
             <NavigationView.MenuItems>
                 <NavigationViewItem Content="外观" Tag="Appearance" IsSelected="True">
@@ -77,16 +54,17 @@
                 </NavigationViewItem>
             </NavigationView.MenuItems>
 
-            <Grid Padding="32,20,32,28">
+            <Grid Padding="24,20,24,24">
                 <ScrollViewer x:Name="AppearancePage" VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="18">
                         <StackPanel Spacing="4">
                             <TextBlock Text="外观" FontSize="26" FontWeight="SemiBold" />
                             <TextBlock Text="调整浮标和展开托盘的显示方式" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
+                        <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
                         <StackPanel Spacing="6">
                             <TextBlock Text="浮标位置" />
-                            <ComboBox x:Name="SideComboBox" SelectionChanged="OnSettingChanged">
+                            <ComboBox x:Name="SideComboBox" AutomationProperties.Name="浮标位置" SelectionChanged="OnSettingChanged">
                                 <ComboBoxItem Content="右侧" Tag="Right" />
                                 <ComboBoxItem Content="左侧" Tag="Left" />
                                 <ComboBoxItem Content="顶部" Tag="Top" />
@@ -94,18 +72,18 @@
                         </StackPanel>
                         <StackPanel Spacing="6">
                             <TextBlock Text="位置偏移" />
-                            <Slider x:Name="OffsetSlider" Minimum="0" Maximum="1" StepFrequency="0.01" ValueChanged="OnSettingChanged" />
+                            <Slider x:Name="OffsetSlider" AutomationProperties.Name="位置偏移" Minimum="0" Maximum="1" StepFrequency="0.01" ValueChanged="OnSettingChanged" />
                         </StackPanel>
                         <StackPanel Spacing="6">
                             <TextBlock Text="显示位置策略" />
-                            <ComboBox x:Name="DisplayStrategyComboBox" SelectionChanged="OnSettingChanged">
+                            <ComboBox x:Name="DisplayStrategyComboBox" AutomationProperties.Name="显示位置策略" SelectionChanged="OnSettingChanged">
                                 <ComboBoxItem Content="主显示器" Tag="Primary" />
                                 <ComboBoxItem Content="鼠标所在显示器" Tag="Pointer" />
                             </ComboBox>
                         </StackPanel>
                         <StackPanel Spacing="6">
                             <TextBlock Text="展开面板大小" />
-                            <ComboBox x:Name="PanelSizeComboBox" SelectionChanged="OnSettingChanged">
+                            <ComboBox x:Name="PanelSizeComboBox" AutomationProperties.Name="展开面板大小" SelectionChanged="OnSettingChanged">
                                 <ComboBoxItem Content="紧凑" Tag="Compact" />
                                 <ComboBoxItem Content="标准" Tag="Standard" />
                                 <ComboBoxItem Content="宽松" Tag="Relaxed" />
@@ -122,13 +100,14 @@
                             <TextBlock Text="快捷键" FontSize="26" FontWeight="SemiBold" />
                             <TextBlock Text="快捷键在 TrayDrop 隐藏时也能使用" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
+                        <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
                         <StackPanel Spacing="8">
                             <TextBlock Text="显示或隐藏托盘与浮标" FontWeight="SemiBold" />
-                            <TextBox x:Name="ToggleHotkeyTextBox" IsReadOnly="True" PlaceholderText="点击后按下想要的组合键" GotFocus="OnHotkeyCaptureGotFocus" KeyDown="OnHotkeyCaptureKeyDown" />
+                            <TextBox x:Name="ToggleHotkeyTextBox" AutomationProperties.Name="显示或隐藏托盘与浮标" IsReadOnly="True" PlaceholderText="点击后按下想要的组合键" GotFocus="OnHotkeyCaptureGotFocus" KeyDown="OnHotkeyCaptureKeyDown" />
                         </StackPanel>
                         <StackPanel Spacing="8">
                             <TextBlock Text="复制托盘全部内容" FontWeight="SemiBold" />
-                            <TextBox x:Name="CopyAllHotkeyTextBox" IsReadOnly="True" PlaceholderText="点击后按下想要的组合键" GotFocus="OnHotkeyCaptureGotFocus" KeyDown="OnHotkeyCaptureKeyDown" />
+                            <TextBox x:Name="CopyAllHotkeyTextBox" AutomationProperties.Name="复制托盘全部内容" IsReadOnly="True" PlaceholderText="点击后按下想要的组合键" GotFocus="OnHotkeyCaptureGotFocus" KeyDown="OnHotkeyCaptureKeyDown" />
                         </StackPanel>
                         <StackPanel Spacing="8">
                             <ToggleSwitch
@@ -144,12 +123,12 @@
                         </StackPanel>
                         <StackPanel x:Name="CaptureSelectionHotkeyPanel" Spacing="8">
                             <TextBlock Text="将文件资源管理器中的选中项目存入托盘" FontWeight="SemiBold" />
-                            <TextBox x:Name="CaptureHotkeyTextBox" IsReadOnly="True" PlaceholderText="点击后按下想要的组合键" GotFocus="OnHotkeyCaptureGotFocus" KeyDown="OnHotkeyCaptureKeyDown" />
+                            <TextBox x:Name="CaptureHotkeyTextBox" AutomationProperties.Name="将文件资源管理器中的选中项目存入托盘" IsReadOnly="True" PlaceholderText="点击后按下想要的组合键" GotFocus="OnHotkeyCaptureGotFocus" KeyDown="OnHotkeyCaptureKeyDown" />
                             <TextBlock Text="开启剪贴板监听后，此快捷键会暂停使用。" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
                         <StackPanel Spacing="8">
                             <TextBlock Text="按托盘顺序复制第 1–9 个项目" FontWeight="SemiBold" />
-                            <TextBox x:Name="CopyByIndexHotkeyTextBox" IsReadOnly="True" PlaceholderText="点击后按下组合键和数字 1" GotFocus="OnHotkeyCaptureGotFocus" KeyDown="OnHotkeyCaptureKeyDown" />
+                            <TextBox x:Name="CopyByIndexHotkeyTextBox" AutomationProperties.Name="按托盘顺序复制第 1–9 个项目" IsReadOnly="True" PlaceholderText="点击后按下组合键和数字 1" GotFocus="OnHotkeyCaptureGotFocus" KeyDown="OnHotkeyCaptureKeyDown" />
                             <TextBlock x:Name="CopyByIndexPreviewText" FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
                         <InfoBar x:Name="HotkeyStatusInfoBar" IsOpen="True" IsClosable="False" Severity="Informational" />
@@ -163,6 +142,7 @@
                             <TextBlock Text="局域网访问" FontSize="26" FontWeight="SemiBold" />
                             <TextBlock Text="通过浏览器和常见文件管理器安全访问暂存文件" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
+                        <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
                         <ToggleSwitch
                             x:Name="LanWebDavToggle"
                             Header="允许局域网通过浏览器或 WebDAV 访问暂存文件"

@@ -14,6 +14,9 @@
         AllowDrop="True"
         UseLayoutRounding="True"
         Background="Transparent">
+        <Grid.KeyboardAccelerators>
+            <KeyboardAccelerator Key="F" Modifiers="Control" Invoked="OnFindAcceleratorInvoked" />
+        </Grid.KeyboardAccelerators>
         <Grid.Resources>
             <ResourceDictionary>
                 <ResourceDictionary.ThemeDictionaries>
@@ -28,16 +31,13 @@
                         <SolidColorBrush x:Key="CollapsedHandleGlyphBrush" Color="#F2F2F3" />
                     </ResourceDictionary>
                 </ResourceDictionary.ThemeDictionaries>
-                <Style TargetType="TextBlock">
-                    <Setter Property="FontFamily" Value="Microsoft YaHei UI" />
-                </Style>
                 <local:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
                 <Style x:Key="TrayIconButtonStyle" TargetType="Button">
-                    <Setter Property="Width" Value="36" />
-                    <Setter Property="Height" Value="36" />
-                    <Setter Property="MinWidth" Value="36" />
+                    <Setter Property="Width" Value="44" />
+                    <Setter Property="Height" Value="44" />
+                    <Setter Property="MinWidth" Value="44" />
                     <Setter Property="Padding" Value="0" />
-                    <Setter Property="CornerRadius" Value="18" />
+                    <Setter Property="CornerRadius" Value="8" />
                     <Setter Property="Background" Value="Transparent" />
                     <Setter Property="BorderThickness" Value="0" />
                     <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
@@ -67,7 +67,7 @@
 
         <Border
             x:Name="TraySurface"
-            Padding="24,10,24,16"
+            Padding="12,10,12,14"
             Background="Transparent"
             CornerRadius="22"
             BorderThickness="0"
@@ -83,7 +83,7 @@
                 <Border
                     x:Name="DropStateTint"
                     Grid.RowSpan="3"
-                    Margin="-24,-10,-24,-16"
+                    Margin="-12,-10,-12,-14"
                     CornerRadius="22"
                     Background="{ThemeResource AccentFillColorSecondaryBrush}"
                     Opacity="0" />
@@ -91,7 +91,7 @@
                 <Border
                     x:Name="DockPreviewOverlay"
                     Grid.RowSpan="3"
-                    Margin="-24,-10,-24,-16"
+                    Margin="-12,-10,-12,-14"
                     CornerRadius="22"
                     Background="{ThemeResource AccentFillColorTertiaryBrush}"
                     BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
@@ -102,7 +102,7 @@
                 <InfoBar
                     x:Name="OperationInfoBar"
                     Grid.RowSpan="3"
-                    Margin="4,44,4,0"
+                    Margin="0,74,0,0"
                     HorizontalAlignment="Stretch"
                     VerticalAlignment="Top"
                     IsClosable="True"
@@ -132,14 +132,13 @@
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
                             IsHitTestVisible="False"
-                            Background="{ThemeResource ControlStrokeColorDefaultBrush}"
-                            Opacity="0.68" />
+                            Background="{ThemeResource TextFillColorTertiaryBrush}" />
                     </Grid>
 
                     <Grid
                         x:Name="NormalToolbar"
                         Grid.Row="1"
-                        ColumnSpacing="8">
+                        ColumnSpacing="4">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
@@ -152,7 +151,7 @@
                             x:Name="SearchButton"
                             Grid.Column="0"
                             Style="{StaticResource TrayIconButtonStyle}"
-                            ToolTipService.ToolTip="搜索"
+                            AutomationProperties.Name="搜索"                            ToolTipService.ToolTip="搜索"
                             Click="OnSearchClicked">
                             <FontIcon FontSize="15" Glyph="&#xE721;" />
                         </Button>
@@ -160,7 +159,7 @@
                         <Button
                             Grid.Column="1"
                             Style="{StaticResource TrayIconButtonStyle}"
-                            ToolTipService.ToolTip="筛选和排序">
+                            AutomationProperties.Name="筛选和排序"                            ToolTipService.ToolTip="筛选和排序">
                             <Button.Flyout>
                                 <MenuFlyout
                                     Placement="Bottom"
@@ -168,37 +167,31 @@
                                     Closed="OnTrayFlyoutClosed">
                                     <MenuFlyoutItem
                                         Text="自定义顺序"
-                                        Click="OnCustomOrderClicked"
-                                        FontFamily="Microsoft YaHei UI" />
+                                        Click="OnCustomOrderClicked" />
                                     <MenuFlyoutSeparator />
                                     <MenuFlyoutItem
                                         Text="最新在前"
-                                        Click="OnNewestFirstClicked"
-                                        FontFamily="Microsoft YaHei UI" />
+                                        Click="OnNewestFirstClicked" />
                                     <MenuFlyoutItem
                                         Text="最早在前"
-                                        Click="OnOldestFirstClicked"
-                                        FontFamily="Microsoft YaHei UI" />
+                                        Click="OnOldestFirstClicked" />
                                     <MenuFlyoutItem
                                         Text="A 到 Z"
-                                        Click="OnAlphabeticalClicked"
-                                        FontFamily="Microsoft YaHei UI" />
+                                        Click="OnAlphabeticalClicked" />
                                     <MenuFlyoutItem
                                         Text="按文件类型分组"
-                                        Click="OnGroupByTypeClicked"
-                                        FontFamily="Microsoft YaHei UI" />
+                                        Click="OnGroupByTypeClicked" />
                                     <MenuFlyoutSeparator />
                                     <MenuFlyoutSubItem
-                                        Text="筛选文件类型"
-                                        FontFamily="Microsoft YaHei UI">
-                                        <MenuFlyoutItem Text="全部文件" Tag="All" Click="OnFilterClicked" FontFamily="Microsoft YaHei UI" />
-                                        <MenuFlyoutItem Text="图片" Tag="Image" Click="OnFilterClicked" FontFamily="Microsoft YaHei UI" />
-                                        <MenuFlyoutItem Text="PDF" Tag="Pdf" Click="OnFilterClicked" FontFamily="Microsoft YaHei UI" />
-                                        <MenuFlyoutItem Text="文档" Tag="Document" Click="OnFilterClicked" FontFamily="Microsoft YaHei UI" />
-                                        <MenuFlyoutItem Text="音频" Tag="Audio" Click="OnFilterClicked" FontFamily="Microsoft YaHei UI" />
-                                        <MenuFlyoutItem Text="视频" Tag="Video" Click="OnFilterClicked" FontFamily="Microsoft YaHei UI" />
-                                        <MenuFlyoutItem Text="文件夹" Tag="Folder" Click="OnFilterClicked" FontFamily="Microsoft YaHei UI" />
-                                        <MenuFlyoutItem Text="其他" Tag="Other" Click="OnFilterClicked" FontFamily="Microsoft YaHei UI" />
+                                        Text="筛选文件类型">
+                                        <MenuFlyoutItem Text="全部文件" Tag="All" Click="OnFilterClicked" />
+                                        <MenuFlyoutItem Text="图片" Tag="Image" Click="OnFilterClicked" />
+                                        <MenuFlyoutItem Text="PDF" Tag="Pdf" Click="OnFilterClicked" />
+                                        <MenuFlyoutItem Text="文档" Tag="Document" Click="OnFilterClicked" />
+                                        <MenuFlyoutItem Text="音频" Tag="Audio" Click="OnFilterClicked" />
+                                        <MenuFlyoutItem Text="视频" Tag="Video" Click="OnFilterClicked" />
+                                        <MenuFlyoutItem Text="文件夹" Tag="Folder" Click="OnFilterClicked" />
+                                        <MenuFlyoutItem Text="其他" Tag="Other" Click="OnFilterClicked" />
                                     </MenuFlyoutSubItem>
                                 </MenuFlyout>
                             </Button.Flyout>
@@ -208,7 +201,7 @@
                         <Button
                             Grid.Column="3"
                             Style="{StaticResource TrayIconButtonStyle}"
-                            ToolTipService.ToolTip="更多操作">
+                            AutomationProperties.Name="更多操作"                            ToolTipService.ToolTip="更多操作">
                             <Button.Flyout>
                                 <MenuFlyout
                                     Placement="Bottom"
@@ -229,7 +222,7 @@
                             Grid.Column="4"
                             Style="{StaticResource TrayIconButtonStyle}"
                             HorizontalAlignment="Right"
-                            ToolTipService.ToolTip="设置"
+                            AutomationProperties.Name="设置"                            ToolTipService.ToolTip="设置"
                             Click="OnSettingsClicked">
                             <FontIcon FontSize="15" Glyph="&#xE713;" />
                         </Button>
@@ -238,7 +231,7 @@
                     <Grid
                         x:Name="SearchPanel"
                         Grid.Row="1"
-                        ColumnSpacing="8"
+                        ColumnSpacing="4"
                         Visibility="Collapsed">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -246,6 +239,7 @@
                         </Grid.ColumnDefinitions>
                         <AutoSuggestBox
                             x:Name="SearchBox"
+                            AutomationProperties.Name="搜索 TrayDrop 中的文件"
                             PlaceholderText="搜索 TrayDrop 中的文件"
                             QueryIcon="Find"
                             TextChanged="OnSearchTextChanged"
@@ -254,7 +248,7 @@
                         <Button
                             Grid.Column="1"
                             Style="{StaticResource TrayIconButtonStyle}"
-                            ToolTipService.ToolTip="关闭搜索"
+                            AutomationProperties.Name="关闭搜索"                            ToolTipService.ToolTip="关闭搜索"
                             Click="OnCloseSearchClicked">
                             <FontIcon FontSize="12" Glyph="&#xE711;" />
                         </Button>
@@ -274,34 +268,23 @@
                         Visibility="Collapsed">
                         <Border
                             x:Name="SelectionStatusChip"
-                            Padding="12,7"
+                            Padding="10,8"
+                            CornerRadius="8"
                             Background="{ThemeResource SubtleFillColorSecondaryBrush}"
                             Visibility="Collapsed">
-                            <Grid ColumnSpacing="8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock x:Name="SelectionStatusText" FontSize="12" VerticalAlignment="Center" />
-                                <Button
-                                    Grid.Column="1"
-                                    Content="全选"
-                                    Padding="8,2"
-                                    FontSize="12"
-                                    Click="OnSelectAllClicked" />
-                                <Button
-                                    Grid.Column="2"
-                                    Content="取消选择"
-                                    Padding="8,2"
-                                    FontSize="12"
-                                    Click="OnClearSelectionClicked" />
-                            </Grid>
+                            <StackPanel Spacing="6">
+                                <TextBlock x:Name="SelectionStatusText" TextWrapping="Wrap" FontSize="13" />
+                                <VariableSizedWrapGrid Orientation="Horizontal" MaximumRowsOrColumns="2">
+                                    <Button Content="全选" Margin="0,0,6,4" Click="OnSelectAllClicked" />
+                                    <Button Content="取消选择" Margin="0,0,0,4" Click="OnClearSelectionClicked" />
+                                </VariableSizedWrapGrid>
+                            </StackPanel>
                         </Border>
 
                         <Border
                             x:Name="FilterStatusChip"
-                            Padding="12,7"
+                            Padding="10,8"
+                            CornerRadius="8"
                             Background="{ThemeResource SubtleFillColorSecondaryBrush}"
                             Visibility="Collapsed">
                             <Grid ColumnSpacing="8">
@@ -309,7 +292,7 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock x:Name="FilterStatusText" FontSize="12" VerticalAlignment="Center" />
+                                <TextBlock x:Name="FilterStatusText" TextWrapping="Wrap" FontSize="13" VerticalAlignment="Center" />
                                 <Button
                                     Grid.Column="1"
                                     Content="清除筛选"
@@ -321,7 +304,8 @@
 
                         <Border
                             x:Name="SearchStatusChip"
-                            Padding="12,7"
+                            Padding="10,8"
+                            CornerRadius="8"
                             Background="{ThemeResource SubtleFillColorSecondaryBrush}"
                             Visibility="Collapsed">
                             <Grid ColumnSpacing="8">
@@ -329,7 +313,7 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock x:Name="SearchStatusText" FontSize="12" VerticalAlignment="Center" />
+                                <TextBlock x:Name="SearchStatusText" TextWrapping="Wrap" FontSize="13" VerticalAlignment="Center" />
                                 <Button
                                     Grid.Column="1"
                                     Content="清除搜索"
@@ -471,24 +455,20 @@
                                                     <MenuFlyoutItem
                                                         Text="预览"
                                                         Tag="{Binding Id}"
-                                                        Click="OnPreviewItemClicked"
-                                                        FontFamily="Microsoft YaHei UI" />
+                                                        Click="OnPreviewItemClicked" />
                                                     <MenuFlyoutItem
                                                         Text="打开"
                                                         Tag="{Binding Id}"
-                                                        Click="OnOpenItemClicked"
-                                                        FontFamily="Microsoft YaHei UI" />
+                                                        Click="OnOpenItemClicked" />
                                                     <MenuFlyoutItem
                                                         Text="打开所在位置"
                                                         Tag="{Binding Id}"
-                                                        Click="OnOpenLocationClicked"
-                                                        FontFamily="Microsoft YaHei UI" />
+                                                        Click="OnOpenLocationClicked" />
                                                     <MenuFlyoutSeparator />
                                                     <MenuFlyoutItem
                                                         Text="{Binding PinActionText}"
                                                         Tag="{Binding Id}"
-                                                        Click="OnTogglePinClicked"
-                                                        FontFamily="Microsoft YaHei UI">
+                                                        Click="OnTogglePinClicked">
                                                         <MenuFlyoutItem.Icon>
                                                             <FontIcon Glyph="&#xE718;" />
                                                         </MenuFlyoutItem.Icon>
@@ -496,14 +476,12 @@
                                                     <MenuFlyoutItem
                                                         Text="{Binding SelectionActionText}"
                                                         Tag="{Binding Id}"
-                                                        Click="OnToggleSelectionClicked"
-                                                        FontFamily="Microsoft YaHei UI" />
+                                                        Click="OnToggleSelectionClicked" />
                                                     <MenuFlyoutSeparator />
                                                     <MenuFlyoutItem
                                                         Text="复制路径"
                                                         Tag="{Binding Id}"
-                                                        Click="OnCopyPathClicked"
-                                                        FontFamily="Microsoft YaHei UI" />
+                                                        Click="OnCopyPathClicked" />
                                                 </MenuFlyout>
                                             </Border.ContextFlyout>
                                             <Grid ColumnSpacing="6">

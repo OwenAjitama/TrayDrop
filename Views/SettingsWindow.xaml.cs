@@ -622,7 +622,7 @@ namespace TrayDrop.Views
         {
             // NavigationView realizes its menu items during loading; localize them after realization.
             LocalizationService.Apply(SettingsContent);
-            if (_entranceAnimationPlayed)
+            if (_entranceAnimationPlayed || !new Windows.UI.ViewManagement.UISettings().AnimationsEnabled)
             {
                 return;
             }

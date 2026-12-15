@@ -616,6 +616,12 @@ namespace TrayDrop.Views
             int durationMilliseconds,
             Action completed)
         {
+            if (!new Windows.UI.ViewManagement.UISettings().AnimationsEnabled)
+            {
+                completed();
+                return;
+            }
+
             var version = ++_morphVersion;
             var compositor = _traySurfaceVisual.Compositor;
             var easing = compositor.CreateCubicBezierEasingFunction(
@@ -1505,6 +1511,13 @@ namespace TrayDrop.Views
         private void AnimateWindowBounds(RectInt32 target, int durationMilliseconds, Action? completed = null)
         {
             CancelBoundsAnimation();
+            if (!new Windows.UI.ViewManagement.UISettings().AnimationsEnabled)
+            {
+                _appWindow.MoveAndResize(target);
+                completed?.Invoke();
+                return;
+            }
+
             var version = ++_boundsAnimationVersion;
             var start = new RectInt32(
                 _appWindow.Position.X,
@@ -2762,6 +2775,17 @@ namespace TrayDrop.Views
             UpdateItemsView();
         }
 
+        private void OnFindAcceleratorInvoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+        {
+            if (!_isExpanded)
+            {
+                return;
+            }
+
+            OpenSearchMode();
+            args.Handled = true;
+        }
+
         private void OnSearchClicked(object sender, RoutedEventArgs e)
         {
             OpenSearchMode();
@@ -2806,6 +2830,7 @@ namespace TrayDrop.Views
         private void OnCloseSearchClicked(object sender, RoutedEventArgs e)
         {
             CloseSearchMode(clearQuery: false);
+            SearchButton.Focus(FocusState.Programmatic);
         }
 
         private void OnClearSearchClicked(object sender, RoutedEventArgs e)
@@ -2826,6 +2851,7 @@ namespace TrayDrop.Views
             if (e.Key == VirtualKey.Escape)
             {
                 CloseSearchMode(clearQuery: true);
+                SearchButton.Focus(FocusState.Programmatic);
                 e.Handled = true;
             }
         }
