@@ -40,7 +40,7 @@ namespace TrayDrop.Services
             {
                 ContextMenuStrip = _contextMenu,
                 Icon = _trayIcon ?? SystemIcons.Application,
-                Text = LocalizationService.T("TrayDrop 暂寄"),
+                Text = LocalizationService.AppDisplayName,
                 Visible = true
             };
 

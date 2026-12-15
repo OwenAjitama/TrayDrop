@@ -1,6 +1,5 @@
 {
-  "TrayDrop 暂寄": "TrayDrop",
-  "欢迎使用 TrayDrop 暂寄": "Willkommen bei TrayDrop",
+  "欢迎使用 {0}": "Willkommen bei {0}",
   "设置": "Einstellungen",
   "外观": "Aussehen",
   "快捷键": "Tastaturkürzel",
@@ -182,7 +181,7 @@
   "已复制第 {0} 个项目": "Kopierter Artikel {0}",
   "无法复制该项目": "Dieses Element konnte nicht kopiert werden",
   "已从托盘删除 {0} 个项目": "{0}-Elemente aus dem Fach entfernt",
-  "TrayDrop 暂寄 设置": "TrayDrop-Einstellungen",
+  "{0} 设置": "{0}-Einstellungen",
   "跟随 Windows": "Windows-Einstellung übernehmen",
   "显示语言": "Anzeigesprache",
   "下次启动 TrayDrop 时应用语言设置。": "Die neue Sprache wird beim nächsten Start von TrayDrop verwendet.",
@@ -228,5 +227,9 @@
   "剪贴板": "Zwischenablage",
   "收起到浮标": "Zum Randgriff einklappen",
   "在所有屏幕上同时显示托盘": "Ablage auf allen Bildschirmen anzeigen",
-  "固定在停靠的屏幕": "Am angedockten Bildschirm bleiben"
+  "固定在停靠的屏幕": "Am angedockten Bildschirm bleiben",
+  "需要身份验证。": "Eine Authentifizierung ist erforderlich.",
+  "路径无效。": "Der Pfad ist ungültig.",
+  "在 TrayDrop 中找不到请求的项目。": "Das angeforderte Element wurde in TrayDrop nicht gefunden.",
+  "TrayDrop 的局域网访问为只读。": "Der Zugriff auf TrayDrop über das lokale Netzwerk ist schreibgeschützt."
 }

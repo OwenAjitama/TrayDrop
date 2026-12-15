@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <data name="AppDescription" xml:space="preserve">
+    <value>画面の端にファイルを一時保管し、必要なときに検索、プレビュー、ドラッグができます。</value>
+  </data>
+</root>

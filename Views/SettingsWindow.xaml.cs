@@ -57,7 +57,8 @@ namespace TrayDrop.Views
             }
             AutoCollapseDelayBox.Maximum = AppSettings.MaximumAutoCollapseDelaySeconds;
             _isInitialized = true;
-            Title = LocalizationService.T("TrayDrop 暂寄 设置");
+            AboutAppName.Text = LocalizationService.AppDisplayName;
+            Title = LocalizationService.F("{0} 设置", LocalizationService.AppDisplayName);
             _windowHandle = WindowNative.GetWindowHandle(this);
             var windowId = Microsoft.UI.Win32Interop.GetWindowIdFromWindow(_windowHandle);
             _appWindow = AppWindow.GetFromWindowId(windowId);

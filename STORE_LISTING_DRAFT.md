@@ -1,10 +1,21 @@
-# TrayDrop 暂寄 — Microsoft Store Listing Draft
+# TrayDrop — Microsoft Store Listing Draft
 
 > Draft for Partner Center. Verify character limits, reserved name, pricing, markets, age rating, support contact, and privacy-policy URL before submission.
 
 ## App name
 
-**TrayDrop 暂寄**
+| Intended audience | Store listing locale | Product name |
+| --- | --- | --- |
+| 中国大陆 | `zh-CN` or `zh-Hans-CN` | **TrayDrop 暂寄** |
+| 台湾 | `zh-TW` or `zh-Hant-TW` | **TrayDrop** |
+| 香港 | `zh-HK` or `zh-Hant-HK` | **TrayDrop** |
+| 澳门 | `zh-MO` or `zh-Hant-MO` | **TrayDrop** |
+| 新加坡 | `zh-SG` or `zh-Hans-SG`, and `en-SG` | **TrayDrop** |
+| Worldwide default and all other listings, including generic Chinese and French | `en-US` default, `zh-Hans`, `zh-Hant`, `fr-FR`, and all others | **TrayDrop** |
+
+In Partner Center, verify that both names are reserved under the same product. Select the matching **Product name** for each listing. Keep the worldwide default and generic Chinese listings at **TrayDrop**. Store listing names are selected by listing locale, and the list of markets controls availability. Preview the Chinese mainland, Taiwan, Hong Kong, Macau, and Singapore storefronts before publishing. If a shared listing can appear outside mainland China, select **TrayDrop** for that listing. The installed MSIX resolves its name using the Windows country or region.
+
+[Store listing names](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/add-and-edit-store-listing-info)
 
 ## Short Chinese description
 
@@ -12,7 +23,7 @@
 
 ## Long Chinese description
 
-TrayDrop 暂寄是一款轻量的 Windows 文件暂存与拖放中转工具。
+TrayDrop 是一款轻量的 Windows 文件暂存与拖放中转工具。
 
 把文件或文件夹拖到屏幕边缘的浮标，即可把它们作为本地引用临时收进 TrayDrop。需要使用时，悬停展开托盘，搜索、筛选或预览项目，再将一个或多个文件拖出到桌面、文件资源管理器或支持标准文件拖放的应用。
 
@@ -85,7 +96,7 @@ Alternative if Partner Center taxonomy differs: **Utilities & tools**.
 - On launch, the app normally appears as a narrow handle at the selected screen edge and as a notification-area icon; this is expected behavior, not a failed launch.
 - Hover over the edge handle or choose **显示 TrayDrop** from the notification-area menu to open the tray.
 - Use the notification-area menu item **退出** to terminate the app completely.
-- The optional startup task is disabled by default. Its internal TaskId is retained for upgrade compatibility; the visible name is `TrayDrop 暂寄`.
+- The optional startup task is disabled by default. Its internal TaskId is retained for upgrade compatibility. Windows displays `TrayDrop 暂寄` for region `CN` and `TrayDrop` elsewhere.
 - Drag-in and drag-out tests require accessible local test files. Drag-out requests **Copy**, never Move, and does not remove cards.
 - TrayDrop accesses file contents locally only when the user requests preview or participates in drag/drop operations.
 - No account, network service, telemetry, advertising SDK, or third-party tracking is included.

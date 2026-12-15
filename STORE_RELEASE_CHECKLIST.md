@@ -9,7 +9,7 @@
 
 - [ ] 确认工作树只包含计划发布的改动。
 - [ ] 确认 `Package.appxmanifest` 的版本为 `1.0.0.0`。
-- [ ] 确认 Partner Center 已保留名称 `TrayDrop 暂寄`。
+- [ ] 确认 Partner Center 在同一产品下保留了 `TrayDrop` 与 `TrayDrop 暂寄`，并按 [商店文案草稿](STORE_LISTING_DRAFT.md) 核对各地区商品页的名称。
 - [ ] 将 Partner Center 的 Package/Identity Name、Publisher、PublisherDisplayName 与清单逐字核对。
 - [ ] 运行 `dotnet build TrayDrop.csproj -c Debug -p:Platform=x64`，结果为 0 errors。
 - [ ] 运行 `dotnet build TrayDrop.csproj -c Release -p:Platform=x64`，结果为 0 errors。

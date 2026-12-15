@@ -1,6 +1,5 @@
 {
-  "TrayDrop 暂寄": "TrayDrop",
-  "欢迎使用 TrayDrop 暂寄": "Benvenuto in TrayDrop",
+  "欢迎使用 {0}": "Benvenuto in {0}",
   "设置": "Impostazioni",
   "外观": "Aspetto",
   "快捷键": "Scorciatoie da tastiera",
@@ -182,7 +181,7 @@
   "已复制第 {0} 个项目": "Elemento {0} copiato",
   "无法复制该项目": "Non riesco a copiare questo articolo",
   "已从托盘删除 {0} 个项目": "Elementi rimossi dal vassoio: {0}",
-  "TrayDrop 暂寄 设置": "Impostazioni di TrayDrop",
+  "{0} 设置": "Impostazioni di {0}",
   "跟随 Windows": "Usa la lingua di Windows",
   "显示语言": "Lingua dell’interfaccia",
   "下次启动 TrayDrop 时应用语言设置。": "La nuova lingua verrà usata al riavvio di TrayDrop.",
@@ -228,5 +227,9 @@
   "剪贴板": "Appunti",
   "收起到浮标": "Riduci alla linguetta laterale",
   "在所有屏幕上同时显示托盘": "Mostra il vassoio su tutti gli schermi",
-  "固定在停靠的屏幕": "Mantieni il vassoio sullo schermo di ancoraggio"
+  "固定在停靠的屏幕": "Mantieni il vassoio sullo schermo di ancoraggio",
+  "需要身份验证。": "È richiesta l’autenticazione.",
+  "路径无效。": "Il percorso non è valido.",
+  "在 TrayDrop 中找不到请求的项目。": "L’elemento richiesto non è stato trovato in TrayDrop.",
+  "TrayDrop 的局域网访问为只读。": "L’accesso a TrayDrop dalla rete locale è in sola lettura."
 }

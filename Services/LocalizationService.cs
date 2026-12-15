@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text.Json;
+using Windows.System.UserProfile;
 
 namespace TrayDrop.Services
 {
@@ -41,6 +42,7 @@ namespace TrayDrop.Services
         public static string Preference { get; private set; } = SystemLanguage;
         public static string LanguageTag { get; private set; } = DefaultLanguage;
         public static bool IsRightToLeft => CultureInfo.GetCultureInfo(LanguageTag).TextInfo.IsRightToLeft;
+        public static string AppDisplayName { get; private set; } = "TrayDrop";
 
         public static string NormalizePreference(string? tag)
         {
@@ -57,6 +59,7 @@ namespace TrayDrop.Services
 
         public static void Initialize(string? preference)
         {
+            AppDisplayName = GetDisplayName(GlobalizationPreferences.HomeGeographicRegion);
             Preference = NormalizePreference(preference);
             LanguageTag = Preference == SystemLanguage ? ResolveWindowsLanguage(CultureInfo.CurrentUICulture) : Preference;
             _formatCulture = Preference == SystemLanguage
@@ -91,5 +94,10 @@ namespace TrayDrop.Services
         public static string T(string text) => _translations.TryGetValue(text, out var translated) ? translated : text;
 
         public static string F(string format, params object[] values) => string.Format(_formatCulture, T(format), values);
+
+        internal static string GetDisplayName(string region) =>
+            string.Equals(region, "CN", StringComparison.OrdinalIgnoreCase) ? "TrayDrop 暂寄" : "TrayDrop";
+
+        public static string FormatLocalDateTime(DateTimeOffset value) => value.ToLocalTime().ToString("g", _formatCulture);
     }
 }

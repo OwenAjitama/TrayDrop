@@ -1,6 +1,5 @@
 {
-  "TrayDrop 暂寄": "Caída de bandeja",
-  "欢迎使用 TrayDrop 暂寄": "Bienvenido a TrayDrop",
+  "欢迎使用 {0}": "Bienvenido a {0}",
   "设置": "Configuración",
   "外观": "Apariencia",
   "快捷键": "Atajos de teclado",
@@ -182,7 +181,7 @@
   "已复制第 {0} 个项目": "Elemento copiado {0}",
   "无法复制该项目": "No se puede copiar este elemento",
   "已从托盘删除 {0} 个项目": "Se eliminaron elementos {0} de la bandeja.",
-  "TrayDrop 暂寄 设置": "Configuración de TrayDrop",
+  "{0} 设置": "Configuración de {0}",
   "跟随 Windows": "Usar el idioma de Windows",
   "显示语言": "Idioma de visualización",
   "下次启动 TrayDrop 时应用语言设置。": "El nuevo idioma se aplicará la próxima vez que inicies TrayDrop.",
@@ -228,5 +227,9 @@
   "剪贴板": "Portapapeles",
   "收起到浮标": "Minimizar al tirador del borde",
   "在所有屏幕上同时显示托盘": "Mostrar la bandeja en todas las pantallas",
-  "固定在停靠的屏幕": "Mantener en la pantalla de anclaje"
+  "固定在停靠的屏幕": "Mantener en la pantalla de anclaje",
+  "需要身份验证。": "Se requiere autenticación.",
+  "路径无效。": "La ruta no es válida.",
+  "在 TrayDrop 中找不到请求的项目。": "No se ha encontrado el elemento solicitado en TrayDrop.",
+  "TrayDrop 的局域网访问为只读。": "El acceso a TrayDrop desde la red local es de solo lectura."
 }

@@ -1,6 +1,5 @@
 {
-  "TrayDrop 暂寄": "TrayDrop",
-  "欢迎使用 TrayDrop 暂寄": "Welkom bij TrayDrop",
+  "欢迎使用 {0}": "Welkom bij {0}",
   "设置": "Instellingen",
   "外观": "Uiterlijk",
   "快捷键": "Sneltoetsen",
@@ -182,7 +181,7 @@
   "已复制第 {0} 个项目": "Item {0} gekopieerd",
   "无法复制该项目": "Niet in staat om dit item te kopiëren",
   "已从托盘删除 {0} 个项目": "Items uit de lade verwijderd: {0}",
-  "TrayDrop 暂寄 设置": "TrayDrop-instellingen",
+  "{0} 设置": "{0}-instellingen",
   "跟随 Windows": "Windows-taal volgen",
   "显示语言": "Weergavetaal",
   "下次启动 TrayDrop 时应用语言设置。": "De nieuwe taal wordt gebruikt nadat je TrayDrop opnieuw hebt gestart.",
@@ -228,5 +227,9 @@
   "剪贴板": "Klembord",
   "收起到浮标": "Inklappen tot de randgreep",
   "在所有屏幕上同时显示托盘": "De lade op alle schermen tonen",
-  "固定在停靠的屏幕": "De lade op het scherm houden waar deze is vastgezet"
+  "固定在停靠的屏幕": "De lade op het scherm houden waar deze is vastgezet",
+  "需要身份验证。": "Verificatie is vereist.",
+  "路径无效。": "Het pad is ongeldig.",
+  "在 TrayDrop 中找不到请求的项目。": "Het gevraagde item is niet gevonden in TrayDrop.",
+  "TrayDrop 的局域网访问为只读。": "Toegang tot TrayDrop via het lokale netwerk is alleen-lezen."
 }

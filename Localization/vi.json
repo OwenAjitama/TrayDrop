@@ -1,6 +1,5 @@
 {
-  "TrayDrop 暂寄": "TrayDrop",
-  "欢迎使用 TrayDrop 暂寄": "Chào mừng bạn đến với TrayDrop",
+  "欢迎使用 {0}": "Chào mừng bạn đến với {0}",
   "设置": "Cài đặt",
   "外观": "Giao diện",
   "快捷键": "Phím tắt",
@@ -182,7 +181,7 @@
   "已复制第 {0} 个项目": "Đã sao chép mục {0}",
   "无法复制该项目": "Không thể sao chép mục này",
   "已从托盘删除 {0} 个项目": "Mục đã bỏ khỏi khay: {0}",
-  "TrayDrop 暂寄 设置": "Cài đặt TrayDrop",
+  "{0} 设置": "Cài đặt {0}",
   "跟随 Windows": "Theo ngôn ngữ Windows",
   "显示语言": "Ngôn ngữ hiển thị",
   "下次启动 TrayDrop 时应用语言设置。": "Ngôn ngữ mới sẽ được áp dụng sau khi khởi động lại TrayDrop.",
@@ -228,5 +227,9 @@
   "剪贴板": "Bảng tạm",
   "收起到浮标": "Thu gọn về tay nắm cạnh màn hình",
   "在所有屏幕上同时显示托盘": "Hiện khay trên tất cả màn hình",
-  "固定在停靠的屏幕": "Giữ khay trên màn hình đang neo"
+  "固定在停靠的屏幕": "Giữ khay trên màn hình đang neo",
+  "需要身份验证。": "Cần xác thực.",
+  "路径无效。": "Đường dẫn không hợp lệ.",
+  "在 TrayDrop 中找不到请求的项目。": "Không tìm thấy mục được yêu cầu trong TrayDrop.",
+  "TrayDrop 的局域网访问为只读。": "Chỉ có thể đọc khi truy cập TrayDrop qua mạng nội bộ."
 }

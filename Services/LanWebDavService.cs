@@ -174,7 +174,7 @@ namespace TrayDrop.Services
 
                     if (!IsAuthorized(request.Headers))
                     {
-                        await SendTextAsync(stream, 401, "Unauthorized", "Authentication required.",
+                        await SendTextAsync(stream, 401, "Unauthorized", LocalizationService.T("需要身份验证。"),
                             new Dictionary<string, string> { ["WWW-Authenticate"] = "Basic realm=\"TrayDrop\"" }, cancellationToken);
                         return;
                     }
@@ -213,7 +213,7 @@ namespace TrayDrop.Services
             var path = NormalizePath(request.Target);
             if (path is null)
             {
-                await SendTextAsync(stream, 400, "Bad Request", "Invalid path.", null, cancellationToken);
+                await SendTextAsync(stream, 400, "Bad Request", LocalizationService.T("路径无效。"), null, cancellationToken);
                 return;
             }
 
@@ -232,7 +232,7 @@ namespace TrayDrop.Services
             var resource = await ResolveResourceAsync(path);
             if (resource is null)
             {
-                await SendTextAsync(stream, 404, "Not Found", "The requested item is not in TrayDrop.", null, cancellationToken);
+                await SendTextAsync(stream, 404, "Not Found", LocalizationService.T("在 TrayDrop 中找不到请求的项目。"), null, cancellationToken);
                 return;
             }
 
@@ -255,7 +255,7 @@ namespace TrayDrop.Services
                 return;
             }
 
-            await SendTextAsync(stream, 405, "Method Not Allowed", "TrayDrop LAN access is read-only.",
+            await SendTextAsync(stream, 405, "Method Not Allowed", LocalizationService.T("TrayDrop 的局域网访问为只读。"),
                 new Dictionary<string, string> { ["Allow"] = "OPTIONS, GET, HEAD, PROPFIND" }, cancellationToken);
         }
 

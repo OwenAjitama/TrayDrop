@@ -1,5 +1,6 @@
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using System;
 using System.Runtime.InteropServices;
 using TrayDrop.Services;
@@ -23,7 +24,9 @@ namespace TrayDrop.Views
             {
                 root.FlowDirection = FlowDirection.RightToLeft;
             }
-            Title = LocalizationService.T(Title);
+            Title = LocalizationService.F("欢迎使用 {0}", LocalizationService.AppDisplayName);
+            WelcomeHeading.Text = Title;
+            AutomationProperties.SetName(WelcomeLogo, LocalizationService.AppDisplayName);
 
             var windowHandle = WindowNative.GetWindowHandle(this);
             var windowId = Microsoft.UI.Win32Interop.GetWindowIdFromWindow(windowHandle);

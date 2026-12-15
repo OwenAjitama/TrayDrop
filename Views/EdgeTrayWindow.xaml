@@ -8,7 +8,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:local="using:TrayDrop.Views"
     mc:Ignorable="d"
-    Title="TrayDrop 暂寄">
+    Title="TrayDrop">
 
     <Grid
         x:Name="SurfaceRoot"
@@ -321,8 +321,7 @@
                                         Width="88"
                                         Height="88"
                                         Source="ms-appx:///Assets/TrayDropLogo.png"
-                                        Stretch="Uniform"
-                                        AutomationProperties.Name="{loc:Translate Text='TrayDrop 暂寄'}" />
+                                        Stretch="Uniform" />
                                     <FontIcon
                                         x:Name="StateIcon"
                                         FontSize="34"

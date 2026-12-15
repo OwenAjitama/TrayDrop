@@ -1,6 +1,5 @@
 {
-  "TrayDrop 暂寄": "TrayDrop",
-  "欢迎使用 TrayDrop 暂寄": "TrayDrop'a hoş geldiniz",
+  "欢迎使用 {0}": "{0}'a hoş geldiniz",
   "设置": "Ayarlar",
   "外观": "Görünüm",
   "快捷键": "Klavye kısayolları",
@@ -182,7 +181,7 @@
   "已复制第 {0} 个项目": "{0} numaralı öğe kopyalandı",
   "无法复制该项目": "Bu öğeyi kopyalamak mümkün değil",
   "已从托盘删除 {0} 个项目": "Tepsiden kaldırılan öğe: {0}",
-  "TrayDrop 暂寄 设置": "TrayDrop ayarları",
+  "{0} 设置": "{0} ayarları",
   "跟随 Windows": "Windows dilini kullan",
   "显示语言": "Arayüz dili",
   "下次启动 TrayDrop 时应用语言设置。": "Yeni dil, TrayDrop yeniden başlatıldığında kullanılacak.",
@@ -228,5 +227,9 @@
   "剪贴板": "Pano",
   "收起到浮标": "Kenar tutamacına daralt",
   "在所有屏幕上同时显示托盘": "Tepsiyi tüm ekranlarda göster",
-  "固定在停靠的屏幕": "Tepsiyi kenetlendiği ekranda tut"
+  "固定在停靠的屏幕": "Tepsiyi kenetlendiği ekranda tut",
+  "需要身份验证。": "Kimlik doğrulaması gerekiyor.",
+  "路径无效。": "Yol geçersiz.",
+  "在 TrayDrop 中找不到请求的项目。": "İstenen öğe TrayDrop'ta bulunamadı.",
+  "TrayDrop 的局域网访问为只读。": "Yerel ağ üzerinden TrayDrop erişimi salt okunurdur."
 }

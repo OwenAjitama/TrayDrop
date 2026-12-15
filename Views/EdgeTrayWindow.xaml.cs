@@ -4,6 +4,7 @@ using Microsoft.UI.Input;
 using Microsoft.Graphics.Canvas.Geometry;
 using Microsoft.UI;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Input;
@@ -205,7 +206,8 @@ namespace TrayDrop.Views
                 // Mirror the contents without reversing the physically docked arrows.
                 TrayContentRoot.FlowDirection = FlowDirection.RightToLeft;
             }
-            Title = LocalizationService.T(Title);
+            Title = LocalizationService.AppDisplayName;
+            AutomationProperties.SetName(StateLogoImage, Title);
             _traySurfaceVisual = ElementCompositionPreview.GetElementVisual(TraySurface);
             _trayContentVisual = ElementCompositionPreview.GetElementVisual(TrayContentRoot);
             _collapsedHandleVisual = ElementCompositionPreview.GetElementVisual(CollapsedHandlePill);
@@ -2098,7 +2100,7 @@ namespace TrayDrop.Views
             PreviewTitle.Text = item.DisplayName;
             PreviewTypeText.Text = LocalizationService.F("类型：{0}", item.IsFolder ? LocalizationService.T("文件夹") : item.ItemTypeText);
             PreviewPathText.Text = LocalizationService.F("路径：{0}", item.SourcePath);
-            PreviewAddedText.Text = LocalizationService.F("加入时间：{0}", item.AddedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture));
+            PreviewAddedText.Text = LocalizationService.F("加入时间：{0}", LocalizationService.FormatLocalDateTime(item.AddedAt));
             PreviewImage.Source = null;
             PreviewImage.Visibility = Visibility.Collapsed;
             PreviewTextContent.Text = string.Empty;

@@ -1,5 +1,5 @@
 <p align="center"><img src="docs/images/traydrop-logo.png" width="120" alt="TrayDrop logo"></p>
-<h1 align="center">TrayDrop 暂寄</h1>
+<h1 align="center">TrayDrop</h1>
 <p align="center">拖进屏幕边缘，随时取用。为跨窗口拖放准备的 Windows 文件暂存栏。</p>
 <p align="center">
   <a href="https://github.com/Owenbigmilk/TrayDrop/releases/latest"><strong>下载 Windows 版</strong></a> ·
@@ -27,6 +27,8 @@
 | x86 | 32 位 Windows | `windows-x86-setup.exe` 或 `windows-x86-zip.zip` |
 
 双击 **EXE** 安装。安装器会添加开始菜单快捷方式，可从 Windows 的已安装应用列表卸载。**ZIP** 版需要完整解压，再运行目录中的 `TrayDrop.exe`。两种 GitHub 发行包都内置 .NET 和 Windows App SDK 运行时。
+
+EXE 安装器提供 21 种语言，默认匹配 Windows 显示语言，也可以在安装时手动选择。应用和 MSIX 的 Windows 显示名称按系统的「国家或地区」选择，中国大陆为 **TrayDrop 暂寄**，其他地区为 **TrayDrop**。
 
 GitHub 安装包尚未做 Authenticode 签名，Windows 可能显示 SmartScreen 提示。Release 附有 `SHA256SUMS.txt`，可用 PowerShell 的 `Get-FileHash` 核对完整性。需要应用内自启动开关时，请使用 Microsoft Store 版。
 

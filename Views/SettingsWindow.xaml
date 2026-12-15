@@ -356,7 +356,7 @@
                                         Source="ms-appx:///Assets/TrayDropLogo.png"
                                         Stretch="Uniform" />
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
-                                        <TextBlock Style="{StaticResource SettingsSectionTitle}" Text="{loc:Translate Text='TrayDrop 暂寄'}" />
+                                        <TextBlock x:Name="AboutAppName" Style="{StaticResource SettingsSectionTitle}" />
                                         <TextBlock x:Name="AppVersionText" Style="{StaticResource SettingsHint}" />
                                     </StackPanel>
                                 </Grid>
