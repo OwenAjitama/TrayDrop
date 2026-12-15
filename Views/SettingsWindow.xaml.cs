@@ -21,6 +21,8 @@ namespace TrayDrop.Views
     public sealed partial class SettingsWindow : Window
     {
         private readonly AppSettingsService _settingsService;
+        private readonly LanWebDavService? _lanWebDavService;
+        private Button? _hotkeyCaptureButton;
         private bool _isLoading;
         private bool _isInitialized;
         private readonly AppWindow _appWindow;
@@ -29,15 +31,15 @@ namespace TrayDrop.Views
         private bool _entranceAnimationPlayed;
         private bool _isUpdatingStartup;
 
-        private const uint SpiGetWorkArea = 0x0030;
-        private const int MinimumWindowWidth = 700;
-        private const int MinimumWindowHeight = 640;
+        private const int MinimumWindowWidth = 460;
+        private const int MinimumWindowHeight = 420;
         private const int WmGetMinMaxInfo = 0x0024;
         private static readonly nuint SettingsSubclassId = 3;
 
-        public SettingsWindow(AppSettingsService settingsService)
+        public SettingsWindow(AppSettingsService settingsService, LanWebDavService? lanWebDavService = null)
         {
             _settingsService = settingsService;
+            _lanWebDavService = lanWebDavService;
             _isLoading = true;
             InitializeComponent();
             SettingsContent.Language = LocalizationService.LanguageTag;
@@ -60,8 +62,10 @@ namespace TrayDrop.Views
             RestoreWindowBounds(_settingsService.Current);
             LoadSettings(_settingsService.Current);
             AppVersionText.Text = GetAppVersionText();
+            if (_lanWebDavService is not null) _lanWebDavService.ListenerStatusChanged += OnLanStatusChanged;
             Closed += (_, _) =>
             {
+                if (_lanWebDavService is not null) _lanWebDavService.ListenerStatusChanged -= OnLanStatusChanged;
                 RemoveWindowSubclass(_windowHandle, _subclassProc, SettingsSubclassId);
                 SaveWindowBounds();
             };
@@ -81,34 +85,40 @@ namespace TrayDrop.Views
             }
 
             UpdateLanguageRestartHint(settings.DisplayLanguage);
-            foreach (ComboBoxItem item in TrayMaterialComboBox.Items)
-            {
-                if (item.Tag is string tag && tag == settings.TrayMaterial)
-                {
-                    TrayMaterialComboBox.SelectedItem = item;
-                    break;
-                }
-            }
+            SelectTrayMaterial(settings.TrayMaterial);
 
             SelectSide(settings.DockEdge);
             OffsetSlider.Value = settings.IndicatorOffset;
             SelectPanelSizePreset(settings.PanelSizePreset);
             SelectDisplayStrategy(settings.DisplayStrategy);
-            ToggleHotkeyTextBox.Text = FormatGesture(settings.ToggleHotkeyModifiers, settings.ToggleHotkeyKey);
-            CopyAllHotkeyTextBox.Text = FormatGesture(settings.CopyAllHotkeyModifiers, settings.CopyAllHotkeyKey);
+            ToggleHotkeyButton.Content = FormatGesture(settings.ToggleHotkeyModifiers, settings.ToggleHotkeyKey);
+            CopyAllHotkeyButton.Content = FormatGesture(settings.CopyAllHotkeyModifiers, settings.CopyAllHotkeyKey);
             MonitorFileClipboardToggle.IsOn = settings.MonitorFileClipboard;
-            CaptureHotkeyTextBox.Text = FormatGesture(settings.CaptureSelectionHotkeyModifiers, settings.CaptureSelectionHotkeyKey);
-            CopyByIndexHotkeyTextBox.Text = FormatGesture(settings.CopyByIndexHotkeyModifiers, "1");
+            CaptureHotkeyButton.Content = FormatGesture(settings.CaptureSelectionHotkeyModifiers, settings.CaptureSelectionHotkeyKey);
+            CopyByIndexHotkeyButton.Content = FormatGesture(settings.CopyByIndexHotkeyModifiers, "1");
             LanWebDavToggle.IsOn = settings.EnableLanWebDav;
             LanWebDavPortTextBox.Text = settings.LanWebDavPort.ToString();
-            LanWebDavPasswordTextBox.Text = settings.LanWebDavPassword;
+            LanWebDavPasswordBox.Password = settings.LanWebDavPassword;
             UpdateLanWebDavUi();
+            UpdateLanStatus();
             UpdateClipboardMonitorUi();
             UpdateIndexHotkeyPreview(settings);
             UpdateHotkeyStatus();
 
             _isLoading = false;
             _ = RefreshStartupStatusAsync();
+        }
+
+        private void SelectTrayMaterial(string material)
+        {
+            foreach (ComboBoxItem item in TrayMaterialComboBox.Items)
+            {
+                if (item.Tag is string tag && tag == material)
+                {
+                    TrayMaterialComboBox.SelectedItem = item;
+                    break;
+                }
+            }
         }
 
         private void OnTrayMaterialChanged(object sender, SelectionChangedEventArgs e)
@@ -155,14 +165,25 @@ namespace TrayDrop.Views
 
         private void OnResetClicked(object sender, RoutedEventArgs e)
         {
-            var defaults = new AppSettings { DisplayLanguage = _settingsService.Current.DisplayLanguage };
-            defaults.SettingsWindowLeft = _settingsService.Current.SettingsWindowLeft;
-            defaults.SettingsWindowTop = _settingsService.Current.SettingsWindowTop;
-            defaults.SettingsWindowWidth = _settingsService.Current.SettingsWindowWidth;
-            defaults.SettingsWindowHeight = _settingsService.Current.SettingsWindowHeight;
-            defaults.HasSeenFirstRunGuide = _settingsService.Current.HasSeenFirstRunGuide;
-            LoadSettings(defaults);
-            _settingsService.Save(defaults);
+            var defaults = new AppSettings();
+            var updated = _settingsService.Current.Clone();
+            updated.IndicatorSide = defaults.IndicatorSide;
+            updated.DockEdge = defaults.IndicatorSide;
+            updated.IndicatorOffset = defaults.IndicatorOffset;
+            updated.PanelWidth = defaults.PanelWidth;
+            updated.PanelHeight = defaults.PanelHeight;
+            updated.PanelSizePreset = defaults.PanelSizePreset;
+            updated.DisplayStrategy = defaults.DisplayStrategy;
+            updated.TrayMaterial = defaults.TrayMaterial;
+            _settingsService.Save(updated);
+
+            _isLoading = true;
+            SelectSide(updated.DockEdge);
+            OffsetSlider.Value = updated.IndicatorOffset;
+            SelectPanelSizePreset(updated.PanelSizePreset);
+            SelectDisplayStrategy(updated.DisplayStrategy);
+            SelectTrayMaterial(updated.TrayMaterial);
+            _isLoading = false;
         }
 
         private void SaveCurrentSettings()
@@ -190,56 +211,105 @@ namespace TrayDrop.Views
             updated.PanelHeight = panelSize.Height;
             updated.PanelSizePreset = panelSizePreset;
             updated.DisplayStrategy = GetSelectedDisplayStrategy();
-            updated.MonitorFileClipboard = MonitorFileClipboardToggle.IsOn;
-            updated.EnableLanWebDav = LanWebDavToggle.IsOn;
-            updated.LanWebDavPort = int.TryParse(LanWebDavPortTextBox.Text, out var port) ? port : 17880;
-            updated.LanWebDavPassword = LanWebDavPasswordTextBox.Text;
             _settingsService.Save(updated);
         }
 
         private void OnLanWebDavToggled(object sender, RoutedEventArgs e)
         {
-            if (!_isInitialized || _isLoading)
+            if (!_isInitialized || _isLoading) return;
+
+            var updated = _settingsService.Current.Clone();
+            updated.EnableLanWebDav = LanWebDavToggle.IsOn;
+            _settingsService.Save(updated);
+            UpdateLanWebDavUi();
+            UpdateLanStatus();
+        }
+
+        private void OnLanPortTextChanged(object sender, TextChangedEventArgs e) => UpdateLanPortValidation();
+
+        private void UpdateLanPortValidation()
+        {
+            if (LanPortError is null || ApplyLanSettingsButton is null) return;
+
+            var valid = int.TryParse(LanWebDavPortTextBox.Text, out var port) && port is >= 1024 and <= 65535;
+            var showError = !_isLoading && LanWebDavToggle.IsOn && !valid;
+            LanPortError.Visibility = showError ? Visibility.Visible : Visibility.Collapsed;
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetHelpText(
+                LanWebDavPortTextBox, showError ? LanPortError.Text : string.Empty);
+            ApplyLanSettingsButton.IsEnabled = LanWebDavToggle.IsOn && valid;
+        }
+
+        private void OnApplyLanSettingsClicked(object sender, RoutedEventArgs e)
+        {
+            if (!LanWebDavToggle.IsOn || !int.TryParse(LanWebDavPortTextBox.Text, out var port) ||
+                port is < 1024 or > 65535)
             {
+                LanWebDavPortTextBox.Focus(FocusState.Programmatic);
                 return;
             }
 
-            UpdateLanWebDavUi();
-            SaveCurrentSettings();
+            var updated = _settingsService.Current.Clone();
+            updated.LanWebDavPort = port;
+            updated.LanWebDavPassword = LanWebDavPasswordBox.Password;
+            _settingsService.Save(updated);
+            LanWebDavPasswordBox.Password = _settingsService.Current.LanWebDavPassword;
+            UpdateLanStatus();
         }
 
         private void UpdateLanWebDavUi()
         {
-            if (LanWebDavPortTextBox is null || LanWebDavPasswordTextBox is null || LanWebDavHintText is null)
-            {
-                return;
-            }
-
             var enabled = LanWebDavToggle.IsOn;
             LanWebDavPortTextBox.IsEnabled = enabled;
-            LanWebDavPasswordTextBox.IsEnabled = enabled;
+            LanWebDavPasswordBox.IsEnabled = enabled;
             LanWebDavHintText.Opacity = enabled ? 1 : 0.55;
+            UpdateLanPortValidation();
         }
 
-        private void OnHotkeyCaptureGotFocus(object sender, RoutedEventArgs e)
-        {
-            if (sender is TextBox textBox)
-            {
-                textBox.SelectAll();
-            }
+        private void OnLanStatusChanged(object? sender, EventArgs e) =>
+            DispatcherQueue.TryEnqueue(UpdateLanStatus);
 
+        private void UpdateLanStatus()
+        {
+            var settings = _settingsService.Current;
+            var listening = _lanWebDavService?.IsListeningOn(settings.LanWebDavPort) == true;
+            LanStatus.Severity = listening ? InfoBarSeverity.Success :
+                settings.EnableLanWebDav ? InfoBarSeverity.Warning : InfoBarSeverity.Informational;
+            LanStatus.Message = listening
+                ? LocalizationService.F("正在端口 {0} 监听。", settings.LanWebDavPort)
+                : LocalizationService.T(settings.EnableLanWebDav ? "服务未监听。请检查端口，或应用另一个端口。" : "局域网访问已关闭。");
+        }
+
+        private void OnHotkeyCaptureClicked(object sender, RoutedEventArgs e)
+        {
+            if (sender is not Button button) return;
+            _hotkeyCaptureButton = button;
             HotkeyStatusInfoBar.Severity = InfoBarSeverity.Informational;
             HotkeyStatusInfoBar.Message = LocalizationService.T("请直接按下想使用的组合键。");
         }
 
+        private void OnHotkeyCaptureLostFocus(object sender, RoutedEventArgs e)
+        {
+            if (!ReferenceEquals(sender, _hotkeyCaptureButton)) return;
+            _hotkeyCaptureButton = null;
+            UpdateHotkeyStatus();
+        }
+
         private void OnHotkeyCaptureKeyDown(object sender, KeyRoutedEventArgs e)
         {
-            if (!_isInitialized || _isLoading || sender is not TextBox textBox)
+            if (!_isInitialized || _isLoading || sender is not Button button || button != _hotkeyCaptureButton ||
+                e.Key == VirtualKey.Tab)
             {
                 return;
             }
 
             e.Handled = true;
+            if (e.Key == VirtualKey.Escape)
+            {
+                _hotkeyCaptureButton = null;
+                UpdateHotkeyStatus();
+                return;
+            }
+
             if (IsModifierKey(e.Key))
             {
                 return;
@@ -260,14 +330,14 @@ namespace TrayDrop.Views
                 return;
             }
 
-            if (textBox == CopyByIndexHotkeyTextBox && !TryGetIndexDigit(e.Key, out _))
+            if (button == CopyByIndexHotkeyButton && !TryGetIndexDigit(e.Key, out _))
             {
                 HotkeyStatusInfoBar.Severity = InfoBarSeverity.Error;
                 HotkeyStatusInfoBar.Message = LocalizationService.T("“按顺序复制”请按住修饰键后，再按数字 1 到 9。");
                 return;
             }
 
-            ApplyCapturedHotkey(textBox, modifiers, textBox == CopyByIndexHotkeyTextBox ? "1" : e.Key.ToString());
+            ApplyCapturedHotkey(button, modifiers, button == CopyByIndexHotkeyButton ? "1" : e.Key.ToString());
         }
 
         private void OnClipboardMonitorToggled(object sender, RoutedEventArgs e)
@@ -284,25 +354,25 @@ namespace TrayDrop.Views
             UpdateHotkeyStatus();
         }
 
-        private void ApplyCapturedHotkey(TextBox textBox, string modifiers, string key)
+        private void ApplyCapturedHotkey(Button button, string modifiers, string key)
         {
             var updated = _settingsService.Current.Clone();
-            if (textBox == ToggleHotkeyTextBox)
+            if (button == ToggleHotkeyButton)
             {
                 updated.ToggleHotkeyModifiers = modifiers;
                 updated.ToggleHotkeyKey = key;
             }
-            else if (textBox == CopyAllHotkeyTextBox)
+            else if (button == CopyAllHotkeyButton)
             {
                 updated.CopyAllHotkeyModifiers = modifiers;
                 updated.CopyAllHotkeyKey = key;
             }
-            else if (textBox == CaptureHotkeyTextBox)
+            else if (button == CaptureHotkeyButton)
             {
                 updated.CaptureSelectionHotkeyModifiers = modifiers;
                 updated.CaptureSelectionHotkeyKey = key;
             }
-            else if (textBox == CopyByIndexHotkeyTextBox)
+            else if (button == CopyByIndexHotkeyButton)
             {
                 updated.CopyByIndexHotkeyModifiers = modifiers;
             }
@@ -315,6 +385,7 @@ namespace TrayDrop.Views
             }
 
             _settingsService.Save(updated);
+            _hotkeyCaptureButton = null;
             LoadHotkeyCaptureFields(updated);
             UpdateIndexHotkeyPreview();
             UpdateHotkeyStatus();
@@ -354,7 +425,7 @@ namespace TrayDrop.Views
         {
             if (CaptureSelectionHotkeyPanel is not null)
             {
-                CaptureHotkeyTextBox.IsEnabled = !MonitorFileClipboardToggle.IsOn;
+                CaptureHotkeyButton.IsEnabled = !MonitorFileClipboardToggle.IsOn;
                 CaptureSelectionHotkeyPanel.Opacity = MonitorFileClipboardToggle.IsOn ? 0.55 : 1;
             }
         }
@@ -386,10 +457,10 @@ namespace TrayDrop.Views
 
         private void LoadHotkeyCaptureFields(AppSettings settings)
         {
-            ToggleHotkeyTextBox.Text = FormatGesture(settings.ToggleHotkeyModifiers, settings.ToggleHotkeyKey);
-            CopyAllHotkeyTextBox.Text = FormatGesture(settings.CopyAllHotkeyModifiers, settings.CopyAllHotkeyKey);
-            CaptureHotkeyTextBox.Text = FormatGesture(settings.CaptureSelectionHotkeyModifiers, settings.CaptureSelectionHotkeyKey);
-            CopyByIndexHotkeyTextBox.Text = FormatGesture(settings.CopyByIndexHotkeyModifiers, "1");
+            ToggleHotkeyButton.Content = FormatGesture(settings.ToggleHotkeyModifiers, settings.ToggleHotkeyKey);
+            CopyAllHotkeyButton.Content = FormatGesture(settings.CopyAllHotkeyModifiers, settings.CopyAllHotkeyKey);
+            CaptureHotkeyButton.Content = FormatGesture(settings.CaptureSelectionHotkeyModifiers, settings.CaptureSelectionHotkeyKey);
+            CopyByIndexHotkeyButton.Content = FormatGesture(settings.CopyByIndexHotkeyModifiers, "1");
         }
 
         private static string FormatGesture(string modifiers, string key)
@@ -626,11 +697,15 @@ namespace TrayDrop.Views
 
         private void RestoreWindowBounds(AppSettings settings)
         {
-            var workArea = GetPrimaryWorkArea();
+            var display = DisplayArea.GetFromPoint(
+                new PointInt32(settings.SettingsWindowLeft, settings.SettingsWindowTop), DisplayAreaFallback.Primary)
+                ?? DisplayArea.Primary;
+            var area = display.WorkArea;
+            var workArea = new NativeRect { Left = area.X, Top = area.Y, Right = area.X + area.Width, Bottom = area.Y + area.Height };
             var minimumWidth = GetMinimumWindowWidthInPhysicalPixels();
             var minimumHeight = GetMinimumWindowHeightInPhysicalPixels();
-            var width = Math.Clamp(settings.SettingsWindowWidth, minimumWidth, Math.Max(minimumWidth, workArea.Width));
-            var height = Math.Clamp(settings.SettingsWindowHeight, minimumHeight, Math.Max(minimumHeight, workArea.Height));
+            var width = Math.Clamp(settings.SettingsWindowWidth, Math.Min(minimumWidth, workArea.Width), workArea.Width);
+            var height = Math.Clamp(settings.SettingsWindowHeight, Math.Min(minimumHeight, workArea.Height), workArea.Height);
             var defaultLeft = workArea.Left + Math.Max(0, (workArea.Width - width) / 2);
             var defaultTop = workArea.Top + Math.Max(0, (workArea.Height - height) / 2);
             var left = ClampRestoredOrigin(
@@ -717,16 +792,6 @@ namespace TrayDrop.Views
             };
         }
 
-        private static NativeRect GetPrimaryWorkArea()
-        {
-            if (SystemParametersInfo(SpiGetWorkArea, 0, out var workArea, 0))
-            {
-                return workArea;
-            }
-
-            return new NativeRect { Left = 0, Top = 0, Right = 1280, Bottom = 720 };
-        }
-
         private nint WindowSubclassProc(
             nint hWnd,
             uint message,
@@ -747,20 +812,23 @@ namespace TrayDrop.Views
         private void ApplyMinimumTrackSize(nint lParam)
         {
             var minMaxInfo = Marshal.PtrToStructure<MinMaxInfo>(lParam);
-            minMaxInfo.MinimumTrackSize.X = EffectivePixelsToPhysicalPixels(MinimumWindowWidth);
-            minMaxInfo.MinimumTrackSize.Y = EffectivePixelsToPhysicalPixels(MinimumWindowHeight);
+            minMaxInfo.MinimumTrackSize.X = GetMinimumWindowWidthInPhysicalPixels();
+            minMaxInfo.MinimumTrackSize.Y = GetMinimumWindowHeightInPhysicalPixels();
             Marshal.StructureToPtr(minMaxInfo, lParam, false);
         }
 
         private int GetMinimumWindowWidthInPhysicalPixels()
         {
-            return EffectivePixelsToPhysicalPixels(MinimumWindowWidth);
+            return Math.Min(EffectivePixelsToPhysicalPixels(MinimumWindowWidth), GetCurrentWorkArea().Width);
         }
 
         private int GetMinimumWindowHeightInPhysicalPixels()
         {
-            return EffectivePixelsToPhysicalPixels(MinimumWindowHeight);
+            return Math.Min(EffectivePixelsToPhysicalPixels(MinimumWindowHeight), GetCurrentWorkArea().Height);
         }
+
+        private RectInt32 GetCurrentWorkArea() =>
+            (DisplayArea.GetFromWindowId(_appWindow.Id, DisplayAreaFallback.Nearest) ?? DisplayArea.Primary).WorkArea;
 
         private int EffectivePixelsToPhysicalPixels(int effectivePixels)
         {
@@ -824,13 +892,6 @@ namespace TrayDrop.Views
             nint lParam,
             nuint subclassId,
             nuint refData);
-
-        [DllImport("user32.dll", SetLastError = true)]
-        private static extern bool SystemParametersInfo(
-            uint uiAction,
-            uint uiParam,
-            out NativeRect pvParam,
-            uint fWinIni);
 
         [DllImport("user32.dll")]
         private static extern uint GetDpiForWindow(nint hWnd);

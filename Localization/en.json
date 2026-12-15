@@ -197,5 +197,13 @@
   "薄亚克力": "Thin Acrylic",
   "云母": "Mica",
   "云母 Alt": "Mica Alt",
-  "所选材质不可用时，托盘会使用跟随系统主题的纯色。": "If the selected material is unavailable, the tray uses a solid color that follows the Windows theme."
+  "所选材质不可用时，托盘会使用跟随系统主题的纯色。": "If the selected material is unavailable, the tray uses a solid color that follows the Windows theme.",
+  "恢复外观默认值": "Reset appearance",
+  "更改快捷键": "Change shortcut",
+  "激活快捷键按钮开始录制。按 Esc 取消，按 Tab 移到下一个控件。": "Activate a shortcut button to record. Press Esc to cancel or Tab to move on.",
+  "请输入 1024 到 65535 之间的端口。": "Enter a port from 1024 to 65535.",
+  "应用局域网设置": "Apply LAN settings",
+  "正在端口 {0} 监听。": "Listening on port {0}.",
+  "服务未监听。请检查端口，或应用另一个端口。": "The service is not listening. Check the port or apply a different one.",
+  "局域网访问已关闭。": "LAN access is off."
 }

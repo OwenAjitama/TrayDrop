@@ -197,5 +197,13 @@
   "薄亚克力": "Acrylique fin",
   "云母": "Mica",
   "云母 Alt": "Mica Alt",
-  "所选材质不可用时，托盘会使用跟随系统主题的纯色。": "Si le matériau choisi est indisponible, le panneau utilise une couleur unie adaptée au thème Windows."
+  "所选材质不可用时，托盘会使用跟随系统主题的纯色。": "Si le matériau choisi est indisponible, le panneau utilise une couleur unie adaptée au thème Windows.",
+  "恢复外观默认值": "Réinitialiser l’apparence",
+  "更改快捷键": "Modifier le raccourci",
+  "激活快捷键按钮开始录制。按 Esc 取消，按 Tab 移到下一个控件。": "Activez un bouton pour enregistrer. Échap annule, Tab passe au contrôle suivant.",
+  "请输入 1024 到 65535 之间的端口。": "Saisissez un port entre 1024 et 65535.",
+  "应用局域网设置": "Appliquer les paramètres réseau",
+  "正在端口 {0} 监听。": "À l’écoute sur le port {0}.",
+  "服务未监听。请检查端口，或应用另一个端口。": "Le service est inactif. Vérifiez le port ou choisissez-en un autre.",
+  "局域网访问已关闭。": "L’accès réseau local est désactivé."
 }

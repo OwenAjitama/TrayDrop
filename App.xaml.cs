@@ -121,7 +121,7 @@ namespace TrayDrop
         {
             if (_settingsWindow is null)
             {
-                _settingsWindow = new SettingsWindow(_settingsService);
+                _settingsWindow = new SettingsWindow(_settingsService, _lanWebDavService);
                 _settingsWindow.Closed += (_, _) =>
                 {
                     _settingsWindow = null;

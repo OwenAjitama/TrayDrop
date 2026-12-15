@@ -34,6 +34,10 @@ namespace TrayDrop.Services
             _ = ApplyConfigurationAsync(_settingsService.Current);
         }
 
+        public event EventHandler? ListenerStatusChanged;
+
+        public bool IsListeningOn(int port) => Volatile.Read(ref _activePort) == port;
+
         public void Dispose()
         {
             if (_disposed)
@@ -93,6 +97,7 @@ namespace TrayDrop.Services
             finally
             {
                 _lifecycleGate.Release();
+                ListenerStatusChanged?.Invoke(this, EventArgs.Empty);
             }
         }
 

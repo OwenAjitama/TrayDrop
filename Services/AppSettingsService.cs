@@ -157,8 +157,8 @@ namespace TrayDrop.Services
                 HasSeenFirstRunGuide = settings.HasSeenFirstRunGuide,
                 SettingsWindowLeft = settings.SettingsWindowLeft,
                 SettingsWindowTop = settings.SettingsWindowTop,
-                SettingsWindowWidth = Math.Clamp(settings.SettingsWindowWidth, 700, 4096),
-                SettingsWindowHeight = Math.Clamp(settings.SettingsWindowHeight, 640, 4096)
+                SettingsWindowWidth = Math.Clamp(settings.SettingsWindowWidth, 1, 4096),
+                SettingsWindowHeight = Math.Clamp(settings.SettingsWindowHeight, 1, 4096)
             };
         }
 

@@ -15,8 +15,6 @@
 
     <Grid
         x:Name="SettingsContent"
-        MinWidth="700"
-        MinHeight="640"
         Loaded="OnSettingsContentLoaded">
         <Grid.Resources>
             <Style TargetType="TextBlock">
@@ -34,7 +32,9 @@
             x:Name="SettingsNavigation"
             IsBackButtonVisible="Collapsed"
             IsSettingsVisible="False"
-            PaneDisplayMode="Left"
+            PaneDisplayMode="Auto"
+            ExpandedModeThresholdWidth="680"
+            CompactModeThresholdWidth="0"
             OpenPaneLength="220"
             SelectionChanged="OnNavigationSelectionChanged">
             <NavigationView.MenuItems>
@@ -117,7 +117,7 @@
                                 Text="{loc:Translate Text='下次启动 TrayDrop 时应用语言设置。'}"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
-                        <Button Content="{loc:Translate Text='恢复默认设置'}" HorizontalAlignment="Left" Click="OnResetClicked" />
+                        <Button Content="{loc:Translate Text='恢复外观默认值'}" HorizontalAlignment="Left" Click="OnResetClicked" />
                     </StackPanel>
                 </ScrollViewer>
 
@@ -130,11 +130,23 @@
                         <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
                         <StackPanel Spacing="8">
                             <TextBlock Text="{loc:Translate Text='显示或隐藏托盘与浮标'}" FontWeight="SemiBold" />
-                            <TextBox x:Name="ToggleHotkeyTextBox" AutomationProperties.Name="{loc:Translate Text='显示或隐藏托盘与浮标'}" IsReadOnly="True" PlaceholderText="{loc:Translate Text='点击后按下想要的组合键'}" GotFocus="OnHotkeyCaptureGotFocus" KeyDown="OnHotkeyCaptureKeyDown" />
+                            <Button x:Name="ToggleHotkeyButton"
+                                AutomationProperties.Name="{loc:Translate Text='显示或隐藏托盘与浮标'}"
+                                MinHeight="36"
+                                AutomationProperties.HelpText="{loc:Translate Text='更改快捷键'}"
+                                Click="OnHotkeyCaptureClicked"
+                                LostFocus="OnHotkeyCaptureLostFocus"
+                                KeyDown="OnHotkeyCaptureKeyDown" />
                         </StackPanel>
                         <StackPanel Spacing="8">
                             <TextBlock Text="{loc:Translate Text='复制托盘全部内容'}" FontWeight="SemiBold" />
-                            <TextBox x:Name="CopyAllHotkeyTextBox" AutomationProperties.Name="{loc:Translate Text='复制托盘全部内容'}" IsReadOnly="True" PlaceholderText="{loc:Translate Text='点击后按下想要的组合键'}" GotFocus="OnHotkeyCaptureGotFocus" KeyDown="OnHotkeyCaptureKeyDown" />
+                            <Button x:Name="CopyAllHotkeyButton"
+                                AutomationProperties.Name="{loc:Translate Text='复制托盘全部内容'}"
+                                MinHeight="36"
+                                AutomationProperties.HelpText="{loc:Translate Text='更改快捷键'}"
+                                Click="OnHotkeyCaptureClicked"
+                                LostFocus="OnHotkeyCaptureLostFocus"
+                                KeyDown="OnHotkeyCaptureKeyDown" />
                         </StackPanel>
                         <StackPanel Spacing="8">
                             <ToggleSwitch
@@ -154,16 +166,28 @@
                         </StackPanel>
                         <StackPanel x:Name="CaptureSelectionHotkeyPanel" Spacing="8">
                             <TextBlock Text="{loc:Translate Text='将文件资源管理器中的选中项目存入托盘'}" FontWeight="SemiBold" />
-                            <TextBox x:Name="CaptureHotkeyTextBox" AutomationProperties.Name="{loc:Translate Text='将文件资源管理器中的选中项目存入托盘'}" IsReadOnly="True" PlaceholderText="{loc:Translate Text='点击后按下想要的组合键'}" GotFocus="OnHotkeyCaptureGotFocus" KeyDown="OnHotkeyCaptureKeyDown" />
+                            <Button x:Name="CaptureHotkeyButton"
+                                AutomationProperties.Name="{loc:Translate Text='将文件资源管理器中的选中项目存入托盘'}"
+                                MinHeight="36"
+                                AutomationProperties.HelpText="{loc:Translate Text='更改快捷键'}"
+                                Click="OnHotkeyCaptureClicked"
+                                LostFocus="OnHotkeyCaptureLostFocus"
+                                KeyDown="OnHotkeyCaptureKeyDown" />
                             <TextBlock Text="{loc:Translate Text='开启剪贴板监听后，此快捷键会暂停使用。'}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
                         <StackPanel Spacing="8">
                             <TextBlock Text="{loc:Translate Text='按托盘顺序复制第 1–9 个项目'}" FontWeight="SemiBold" />
-                            <TextBox x:Name="CopyByIndexHotkeyTextBox" AutomationProperties.Name="{loc:Translate Text='按托盘顺序复制第 1–9 个项目'}" IsReadOnly="True" PlaceholderText="{loc:Translate Text='点击后按下组合键和数字 1'}" GotFocus="OnHotkeyCaptureGotFocus" KeyDown="OnHotkeyCaptureKeyDown" />
+                            <Button x:Name="CopyByIndexHotkeyButton"
+                                AutomationProperties.Name="{loc:Translate Text='按托盘顺序复制第 1–9 个项目'}"
+                                MinHeight="36"
+                                AutomationProperties.HelpText="{loc:Translate Text='更改快捷键'}"
+                                Click="OnHotkeyCaptureClicked"
+                                LostFocus="OnHotkeyCaptureLostFocus"
+                                KeyDown="OnHotkeyCaptureKeyDown" />
                             <TextBlock x:Name="CopyByIndexPreviewText" FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
                         <InfoBar x:Name="HotkeyStatusInfoBar" IsOpen="True" IsClosable="False" Severity="Informational" />
-                        <TextBlock Text="{loc:Translate Text='点击输入框后，直接按下想使用的组合键。支持 Ctrl、Alt（左/右 Alt 均可）或 Shift 加字母/数字；不支持 Windows 键组合。'}" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Text="{loc:Translate Text='激活快捷键按钮开始录制。按 Esc 取消，按 Tab 移到下一个控件。'}" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     </StackPanel>
                 </ScrollViewer>
 
@@ -185,8 +209,20 @@
                             </ToggleSwitch.Header>
                         </ToggleSwitch>
                         <StackPanel Spacing="8">
-                            <TextBox x:Name="LanWebDavPortTextBox" Header="{loc:Translate Text='端口'}" TextChanged="OnSettingChanged" />
-                            <TextBox x:Name="LanWebDavPasswordTextBox" Header="{loc:Translate Text='访问密码'}" TextChanged="OnSettingChanged" />
+                            <TextBox x:Name="LanWebDavPortTextBox"
+                                Header="{loc:Translate Text='端口'}"
+                                TextChanged="OnLanPortTextChanged" />
+                            <TextBlock x:Name="LanPortError" Visibility="Collapsed"
+                                AutomationProperties.LiveSetting="Polite"
+                                Text="{loc:Translate Text='请输入 1024 到 65535 之间的端口。'}"
+                                Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+                            <PasswordBox x:Name="LanWebDavPasswordBox"
+                                Header="{loc:Translate Text='访问密码'}"
+                                PasswordRevealMode="Peek" />
+                            <Button x:Name="ApplyLanSettingsButton"
+                                Content="{loc:Translate Text='应用局域网设置'}"
+                                Click="OnApplyLanSettingsClicked" />
+                            <InfoBar x:Name="LanStatus" IsOpen="True" IsClosable="False" />
                             <TextBlock
                                 x:Name="LanWebDavHintText"
                                 Text="{loc:Translate Text='同一局域网内使用 http://电脑局域网 IP:端口/tray/ 访问。浏览器可浏览和下载；文件管理器请选择 WebDAV，并使用任意用户名和上方密码。服务仅提供只读访问。'}"
