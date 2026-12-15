@@ -1,5 +1,6 @@
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Composition;
+using Microsoft.UI.Input;
 using Microsoft.Graphics.Canvas.Geometry;
 using Microsoft.UI;
 using Microsoft.UI.Xaml;
@@ -151,8 +152,11 @@ namespace TrayDrop.Views
         private string? _dockDragStartDisplayId;
         private uint _dockDragStartDpi;
         private NativePoint _dockDragStartPointer;
-        private RectInt32 _dockDragStartWindowBounds;
         private NativePoint _dockDragGrabOffsetInWindow;
+        private PointInt32? _lastDockDragPoint;
+        private uint? _dockDragPointerId;
+        private int _dockDragMouseButton;
+        private readonly DispatcherTimer _dockDragMouseTimer = new() { Interval = TimeSpan.FromMilliseconds(16) };
         private int _boundsAnimationVersion;
         private EventHandler<object>? _boundsAnimationHandler;
         private NativePoint? _manualCollapsePointer;
@@ -240,6 +244,7 @@ namespace TrayDrop.Views
             Closed += (_, _) =>
             {
                 CancelBoundsAnimation();
+                _dockDragMouseTimer.Stop();
                 _pointerMonitorTimer?.Stop();
                 UnregisterHotKey(_windowHandle, ToggleHotkeyId);
                 UnregisterHotKey(_windowHandle, CopyAllHotkeyId);
@@ -273,6 +278,8 @@ namespace TrayDrop.Views
             TopDockHandle.PointerMoved += OnPositionHandlePointerMoved;
             TopDockHandle.PointerReleased += OnPositionHandlePointerReleased;
             TopDockHandle.PointerCanceled += OnPositionHandlePointerCanceled;
+            TopDockHandle.PointerCaptureLost += OnPositionHandlePointerCaptureLost;
+            _dockDragMouseTimer.Tick += OnDockDragMouseTick;
             _settingsService.SettingsChanged += OnSettingsChanged;
 
             _dragLeaveTimer = new DispatcherTimer
@@ -636,6 +643,7 @@ namespace TrayDrop.Views
 
         public void CollapseImmediately()
         {
+            CancelDockDrag(restoreOriginalDock: true);
             CancelActiveMorphAnimation();
             ApplyCollapsedStateImmediately();
         }
@@ -858,6 +866,26 @@ namespace TrayDrop.Views
                 "Top" => "\uE70D",
                 _ => "\uE76B"
             };
+            var side = _settings.IndicatorSide;
+            var top = side == "Top";
+            MinimizeTrayIcon.Glyph = side switch
+            {
+                "Left" => "\uE76B",
+                "Top" => "\uE70E",
+                _ => "\uE76C"
+            };
+            MinimizeTrayButton.Width = top ? 44 : 32;
+            MinimizeTrayButton.Height = top ? 32 : 44;
+            MinimizeTrayButton.HorizontalAlignment = side switch
+            {
+                "Left" => HorizontalAlignment.Left,
+                "Top" => HorizontalAlignment.Center,
+                _ => HorizontalAlignment.Right
+            };
+            MinimizeTrayButton.VerticalAlignment = top ? VerticalAlignment.Top : VerticalAlignment.Center;
+            MinimizeTrayButton.Margin = new Thickness(9);
+            TrayContentRoot.Margin = new Thickness(side == "Left" ? 46 : 12, top ? 44 : 10,
+                side == "Right" ? 46 : 12, 14);
         }
 
         private void UpdateCollapsedMaterialEdge()
@@ -1217,116 +1245,192 @@ namespace TrayDrop.Views
             TrayFlyoutClosed?.Invoke(this, EventArgs.Empty);
         }
 
-        private void OnPositionHandlePointerPressed(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e)
+        private void OnPositionHandlePointerPressed(object sender, PointerRoutedEventArgs e)
         {
-            if (!_isExpanded || _isUserResizing || _isInternalReorderInProgress ||
-                _isExternalDragActive || !GetCursorPos(out _dockDragStartPointer))
+            var pointer = e.GetCurrentPoint(TopDockHandle);
+            var mouse = e.Pointer.PointerDeviceType == PointerDeviceType.Mouse;
+            if (!_isExpanded || IsMorphing || _isDockDragging || _isUserResizing || _isInternalReorderInProgress ||
+                _isExternalDragActive || _isDraggingItemsOut || (mouse && !pointer.Properties.IsLeftButtonPressed) ||
+                !GetDockDragPoint(e, out var start) || (!TopDockHandle.CapturePointer(e.Pointer) && !mouse))
             {
                 return;
             }
 
             _isDockDragging = true;
+            _dockDragPointerId = e.Pointer.PointerId;
+            _dockDragStartPointer = new NativePoint { X = start.X, Y = start.Y };
+            _lastDockDragPoint = null;
             _dockDragStartSide = _settings.IndicatorSide;
             _dockDragStartOffset = _settings.IndicatorOffset;
             _dockDragStartDisplayId = GetTargetDisplay().Id;
             _dockDragStartDpi = Math.Max(1, GetDpiForWindow(_windowHandle));
-            _dockDragStartWindowBounds = new RectInt32(
-                _appWindow.Position.X,
-                _appWindow.Position.Y,
-                _appWindow.Size.Width,
-                _appWindow.Size.Height);
             _dockDragGrabOffsetInWindow = new NativePoint
             {
-                X = _dockDragStartPointer.X - _dockDragStartWindowBounds.X,
-                Y = _dockDragStartPointer.Y - _dockDragStartWindowBounds.Y
+                X = start.X - _appWindow.Position.X,
+                Y = start.Y - _appWindow.Position.Y
             };
-            TopDockHandle.CapturePointer(e.Pointer);
-            CancelActiveMorphAnimation();
             CancelBoundsAnimation();
             _surfaceState = SurfaceState.DockDragging;
             DockDragStarted?.Invoke(this, EventArgs.Empty);
-
+            if (mouse)
+            {
+                _dockDragMouseButton = GetSystemMetrics(23) != 0 ? 2 : 1; // SM_SWAPBUTTON
+                _dockDragMouseTimer.Start();
+            }
             e.Handled = true;
         }
 
-        private void OnPositionHandlePointerMoved(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e)
+        private bool GetDockDragPoint(PointerRoutedEventArgs e, out PointInt32 point)
         {
-            if (!_isDockDragging)
+            if (e.Pointer.PointerDeviceType == PointerDeviceType.Mouse)
+            {
+                var found = GetCursorPos(out var cursor);
+                point = new PointInt32(cursor.X, cursor.Y);
+                return found;
+            }
+
+            var local = e.GetCurrentPoint(SurfaceRoot).Position;
+            var scale = GetDpiForWindow(_windowHandle) / 96.0;
+            point = new PointInt32(_appWindow.Position.X + (int)Math.Round(local.X * scale),
+                _appWindow.Position.Y + (int)Math.Round(local.Y * scale));
+            return true;
+        }
+
+        private void OnDockDragMouseTick(object? sender, object e)
+        {
+            if (_dockDragPointerId is null)
             {
                 return;
             }
 
-            if (!GetCursorPos(out var cursor))
-            {
-                return;
-            }
-
-            MoveDockDrag(cursor);
-            e.Handled = true;
-        }
-
-        private void MoveDockDrag(NativePoint cursor)
-        {
+            var found = GetCursorPos(out var cursor);
             var point = new PointInt32(cursor.X, cursor.Y);
-            var display = _displayLayout.Nearest(point);
-            var (side, distance) = display.NearestDockEdge(point, DockTargetThreshold);
-            var anchored = CalculatePointerAnchoredDockDragBounds(point, display);
-            if (side is null)
+            if (GetAsyncKeyState(_dockDragMouseButton) >= 0)
             {
-                MoveSurfaceBounds(anchored);
-                HideDockPreview();
+                EndDockDragInput(found ? point : _lastDockDragPoint);
+            }
+            else if (found)
+            {
+                MoveDockDrag(point);
+            }
+        }
+
+        private void OnPositionHandlePointerMoved(object sender, PointerRoutedEventArgs e)
+        {
+            if (_dockDragPointerId == e.Pointer.PointerId && GetDockDragPoint(e, out var point))
+            {
+                MoveDockDrag(point);
+                e.Handled = true;
+            }
+        }
+
+        private bool HasDockDragMovement(PointInt32 point) =>
+            _lastDockDragPoint.HasValue || Math.Max(Math.Abs(point.X - _dockDragStartPointer.X),
+                Math.Abs(point.Y - _dockDragStartPointer.Y)) >= GetDockStartDisplay().ToPixels(4);
+
+        private void MoveDockDrag(PointInt32 point)
+        {
+            if (_lastDockDragPoint == point || !HasDockDragMovement(point))
+            {
                 return;
             }
-
+            _lastDockDragPoint = point;
+            var display = _displayLayout.Nearest(point);
+            var anchored = CalculatePointerAnchoredDockDragBounds(point, display);
+            var (side, distance) = GetDragDockTarget(point, display, anchored);
             var offset = display.OffsetAt(side, anchored);
             var docked = display.GetPanelBounds(side, offset, _expandedWidth, _expandedHeight);
             var proximity = 1 - Math.Clamp(distance / (double)display.ToPixels(DockTargetThreshold), 0, 1);
             // Keep the pointer anchored while previewing the edge. Release performs the exact snap.
-            var strength = 0.08 + (0.52 * proximity * proximity * proximity);
+            var strength = 0.6 * proximity * proximity * proximity;
             MoveSurfaceBounds(BlendBounds(anchored, docked, strength));
             ShowDockPreview(side);
         }
 
-        private void OnPositionHandlePointerReleased(object sender, PointerRoutedEventArgs e)
+        private (string Side, int Distance) GetDragDockTarget(PointInt32 point, TrayDisplay display, RectInt32 panel)
         {
-            if (!_isDockDragging)
+            var (edge, distance) = display.NearestDockEdge(point, DockTargetThreshold);
+            if (edge is not null)
             {
-                return;
+                return (edge, distance);
             }
 
-            TopDockHandle.ReleasePointerCapture(e.Pointer);
-            HideDockPreview();
+            // The grip can be well inside the panel even when its edge has reached the screen edge.
+            var work = display.WorkArea;
+            var left = Math.Max(0, panel.X - work.X);
+            var right = Math.Max(0, work.X + work.Width - panel.X - panel.Width);
+            var top = Math.Max(0, panel.Y - work.Y);
+            var nearest = Math.Min(top, Math.Min(left, right));
+            var side = _dockDragStartSide switch
+            {
+                "Left" when left == nearest => "Left",
+                "Right" when right == nearest => "Right",
+                "Top" when top == nearest => "Top",
+                _ => nearest == left ? "Left" : nearest == right ? "Right" : "Top"
+            };
+            return (side, nearest);
+        }
 
-            FinishDockDragAt(GetCursorPos(out var cursor) ? new PointInt32(cursor.X, cursor.Y) : null);
-            e.Handled = true;
+        private void OnPositionHandlePointerReleased(object sender, PointerRoutedEventArgs e)
+        {
+            if (_dockDragPointerId == e.Pointer.PointerId)
+            {
+                EndDockDragInput(GetDockDragPoint(e, out var position) ? position : _lastDockDragPoint);
+                e.Handled = true;
+            }
+        }
+
+        private void EndDockDragInput(PointInt32? position)
+        {
+            ClearDockDragInput();
+            HideDockPreview();
+            FinishDockDragAt(position);
+        }
+
+        private void ClearDockDragInput()
+        {
+            _dockDragPointerId = null;
+            _dockDragMouseTimer.Stop();
+            TopDockHandle.ReleasePointerCaptures();
         }
 
         private void FinishDockDragAt(PointInt32? position)
         {
-            if (position is { } point)
+            if (position is { } point && HasDockDragMovement(point))
             {
                 var display = _displayLayout.Nearest(point);
-                if (display.NearestDockEdge(point, DockTargetThreshold).Edge is { } side)
-                {
-                    var anchored = CalculatePointerAnchoredDockDragBounds(point, display);
-                    FinishDockDrag(display, side, display.OffsetAt(side, anchored), save: true);
-                    return;
-                }
+                var anchored = CalculatePointerAnchoredDockDragBounds(point, display);
+                var (side, _) = GetDragDockTarget(point, display, anchored);
+                FinishDockDrag(display, side, display.OffsetAt(side, anchored), save: true);
+                return;
             }
-            FinishDockDrag(GetDockStartDisplay(), _dockDragStartSide, _dockDragStartOffset, save: false);
+            if (_lastDockDragPoint.HasValue)
+            {
+                FinishDockDrag(GetDockStartDisplay(), _dockDragStartSide, _dockDragStartOffset, save: false);
+            }
+            else
+            {
+                CancelDockDrag(restoreOriginalDock: false);
+            }
         }
 
         private void OnPositionHandlePointerCanceled(object sender, PointerRoutedEventArgs e)
         {
-            if (!_isDockDragging)
+            if (_dockDragPointerId == e.Pointer.PointerId)
             {
-                return;
+                EndDockDragInput(null);
+                e.Handled = true;
             }
+        }
 
-            TopDockHandle.ReleasePointerCapture(e.Pointer);
-            HideDockPreview();
-            FinishDockDrag(GetDockStartDisplay(), _dockDragStartSide, _dockDragStartOffset, save: false);
-            e.Handled = true;
+        private void OnPositionHandlePointerCaptureLost(object sender, PointerRoutedEventArgs e)
+        {
+            // A native move or DPI change can interrupt XAML capture. For a mouse
+            // drag the timer still monitors the cursor and the physical release.
+            if (e.Pointer.PointerDeviceType != PointerDeviceType.Mouse)
+            {
+                OnPositionHandlePointerCanceled(sender, e);
+            }
         }
 
         private TrayDisplay GetDockStartDisplay() => _displayLayout.Find(_dockDragStartDisplayId) ?? GetTargetDisplay();
@@ -1466,7 +1570,7 @@ namespace TrayDrop.Views
             }
 
             _isDockDragging = false;
-            TopDockHandle.ReleasePointerCaptures();
+            ClearDockDragInput();
             HideDockPreview();
             CancelBoundsAnimation();
             if (restoreOriginalDock)
@@ -3453,6 +3557,12 @@ namespace TrayDrop.Views
 
         [DllImport("user32.dll", SetLastError = true)]
         private static extern bool GetCursorPos(out NativePoint lpPoint);
+
+        [DllImport("user32.dll")]
+        private static extern short GetAsyncKeyState(int virtualKey);
+
+        [DllImport("user32.dll")]
+        private static extern int GetSystemMetrics(int index);
 
         [DllImport("user32.dll", EntryPoint = "GetWindowLongW", SetLastError = true)]
         private static extern int GetWindowLong(nint hWnd, int nIndex);

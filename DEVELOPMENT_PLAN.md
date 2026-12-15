@@ -1,5 +1,13 @@
 # TrayDrop Development Plan
 
+## 后续版本 · 西瓜项目
+
+用户提到「西瓜项目」时，先提醒以下三项，再等用户确认启动开发。
+
+- 项目托盘。每个项目有自己的文件列表和标签页，常用项目可固定为带独立图标的浮标。
+- 拖出后自动清理。成功拖出后可自动移出暂存条目，提供撤销并保留原文件。
+- 单独设置浮标位置。多屏模式下可为每块屏幕分别选择浮标所在边缘和位置。
+
 ## Product Summary
 
 TrayDrop 暂寄 is a native Windows 11 temporary content holding layer. It is not intended to behave like a traditional app that opens a main homepage window when launched.
