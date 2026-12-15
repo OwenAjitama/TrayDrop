@@ -215,5 +215,16 @@
   "已恢复 {0} 项": "Restored: {0}",
   "正在导出…": "Exporting…",
   "没有可导出的项目": "No available items to export",
-  "已导出 {0} 项，跳过 {1} 项不可用的文件。": "Exported: {0}. Unavailable items skipped: {1}."
+  "已导出 {0} 项，跳过 {1} 项不可用的文件。": "Exported: {0}. Unavailable items skipped: {1}.",
+  "托盘": "Tray",
+  "延时收起": "After a delay",
+  "仅手动收起": "Manual only",
+  "自动收起": "Automatically collapse",
+  "鼠标离开托盘且操作完成后开始计时。关闭后可用托盘上的收起按钮。": "The timer starts when the pointer leaves the tray and the current operation has finished. When this is off, use the tray’s Minimize button.",
+  "等待时间（秒）": "Delay (seconds)",
+  "屏幕位置": "Screen position",
+  "恢复托盘位置和尺寸": "Reset tray position and size",
+  "恢复默认材质": "Reset material",
+  "剪贴板": "Clipboard",
+  "收起到浮标": "Minimize to edge handle"
 }

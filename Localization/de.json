@@ -215,5 +215,16 @@
   "已恢复 {0} 项": "Wiederhergestellt: {0}",
   "正在导出…": "Export läuft…",
   "没有可导出的项目": "Keine verfügbaren Elemente zum Exportieren",
-  "已导出 {0} 项，跳过 {1} 项不可用的文件。": "Exportiert: {0}. Nicht verfügbar und übersprungen: {1}."
+  "已导出 {0} 项，跳过 {1} 项不可用的文件。": "Exportiert: {0}. Nicht verfügbar und übersprungen: {1}.",
+  "托盘": "Ablage",
+  "延时收起": "Nach Verzögerung",
+  "仅手动收起": "Nur manuell",
+  "自动收起": "Automatisch einklappen",
+  "鼠标离开托盘且操作完成后开始计时。关闭后可用托盘上的收起按钮。": "Der Timer startet, wenn der Mauszeiger die Ablage verlassen hat und der laufende Vorgang abgeschlossen ist. Ist die Option aus, verwenden Sie die Schaltfläche zum Einklappen.",
+  "等待时间（秒）": "Wartezeit (Sekunden)",
+  "屏幕位置": "Bildschirmposition",
+  "恢复托盘位置和尺寸": "Position und Größe zurücksetzen",
+  "恢复默认材质": "Material zurücksetzen",
+  "剪贴板": "Zwischenablage",
+  "收起到浮标": "Zum Randgriff einklappen"
 }

@@ -51,6 +51,7 @@ namespace TrayDrop.Views
                     Content = tag == LocalizationService.SystemLanguage ? LocalizationService.T(name) : name
                 });
             }
+            AutoCollapseDelayBox.Maximum = AppSettings.MaximumAutoCollapseDelaySeconds;
             _isInitialized = true;
             Title = LocalizationService.T("TrayDrop 暂寄 设置");
             _windowHandle = WindowNative.GetWindowHandle(this);
@@ -91,6 +92,9 @@ namespace TrayDrop.Views
             OffsetSlider.Value = settings.IndicatorOffset;
             SelectPanelSizePreset(settings.PanelSizePreset);
             SelectDisplayStrategy(settings.DisplayStrategy);
+            AutoCollapseToggle.IsOn = settings.AutoCollapseEnabled;
+            AutoCollapseDelayBox.Value = settings.AutoCollapseDelaySeconds;
+            UpdateAutoCollapseUi();
             ToggleHotkeyButton.Content = FormatGesture(settings.ToggleHotkeyModifiers, settings.ToggleHotkeyKey);
             CopyAllHotkeyButton.Content = FormatGesture(settings.CopyAllHotkeyModifiers, settings.CopyAllHotkeyKey);
             MonitorFileClipboardToggle.IsOn = settings.MonitorFileClipboard;
@@ -163,7 +167,54 @@ namespace TrayDrop.Views
             SaveCurrentSettings();
         }
 
+        private void OnAutoCollapseToggled(object sender, RoutedEventArgs e)
+        {
+            if (!_isInitialized || _isLoading) return;
+
+            var updated = _settingsService.Current.Clone();
+            updated.AutoCollapseEnabled = AutoCollapseToggle.IsOn;
+            _settingsService.Save(updated);
+            UpdateAutoCollapseUi();
+        }
+
+        private void OnAutoCollapseDelayChanged(NumberBox sender, NumberBoxValueChangedEventArgs args)
+        {
+            if (!_isInitialized || _isLoading || !double.IsFinite(args.NewValue))
+            {
+                return;
+            }
+            var seconds = (int)Math.Clamp(Math.Round(args.NewValue, MidpointRounding.AwayFromZero),
+                1, AppSettings.MaximumAutoCollapseDelaySeconds);
+            if (_settingsService.Current.AutoCollapseDelaySeconds != seconds)
+            {
+                var updated = _settingsService.Current.Clone();
+                updated.AutoCollapseDelaySeconds = seconds;
+                _settingsService.Save(updated);
+            }
+        }
+
+        private void OnAutoCollapseDelayLostFocus(object sender, RoutedEventArgs e)
+        {
+            AutoCollapseDelayBox.Value = _settingsService.Current.AutoCollapseDelaySeconds;
+        }
+
+        private void UpdateAutoCollapseUi()
+        {
+            AutoCollapseDelayBox.Visibility = AutoCollapseToggle.IsOn ? Visibility.Visible : Visibility.Collapsed;
+        }
+
         private void OnResetClicked(object sender, RoutedEventArgs e)
+        {
+            var updated = _settingsService.Current.Clone();
+            updated.TrayMaterial = AppSettings.DefaultTrayMaterial;
+            _settingsService.Save(updated);
+
+            _isLoading = true;
+            SelectTrayMaterial(updated.TrayMaterial);
+            _isLoading = false;
+        }
+
+        private void OnResetTrayLayoutClicked(object sender, RoutedEventArgs e)
         {
             var defaults = new AppSettings();
             var updated = _settingsService.Current.Clone();
@@ -174,7 +225,6 @@ namespace TrayDrop.Views
             updated.PanelHeight = defaults.PanelHeight;
             updated.PanelSizePreset = defaults.PanelSizePreset;
             updated.DisplayStrategy = defaults.DisplayStrategy;
-            updated.TrayMaterial = defaults.TrayMaterial;
             _settingsService.Save(updated);
 
             _isLoading = true;
@@ -182,7 +232,6 @@ namespace TrayDrop.Views
             OffsetSlider.Value = updated.IndicatorOffset;
             SelectPanelSizePreset(updated.PanelSizePreset);
             SelectDisplayStrategy(updated.DisplayStrategy);
-            SelectTrayMaterial(updated.TrayMaterial);
             _isLoading = false;
         }
 
@@ -514,11 +563,12 @@ namespace TrayDrop.Views
             NavigationView sender,
             NavigationViewSelectionChangedEventArgs args)
         {
-            if (AppearancePage is null || args.SelectedItemContainer?.Tag is not string page)
+            if (TrayPage is null || AboutPage is null || args.SelectedItemContainer?.Tag is not string page)
             {
                 return;
             }
 
+            TrayPage.Visibility = page == "Tray" ? Visibility.Visible : Visibility.Collapsed;
             AppearancePage.Visibility = page == "Appearance" ? Visibility.Visible : Visibility.Collapsed;
             HotkeysPage.Visibility = page == "Hotkeys" ? Visibility.Visible : Visibility.Collapsed;
             LanAccessPage.Visibility = page == "LanAccess" ? Visibility.Visible : Visibility.Collapsed;

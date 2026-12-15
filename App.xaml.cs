@@ -2,6 +2,7 @@ using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using System;
 using System.Threading;
+using TrayDrop.Models;
 using TrayDrop.Services;
 using TrayDrop.Views;
 
@@ -20,7 +21,8 @@ namespace TrayDrop
         private WelcomeWindow? _welcomeWindow;
         private readonly AppSettingsService _settingsService;
         private readonly DispatcherTimer _collapseTimer;
-        private bool _isPointerOverSurface;
+        private (bool Enabled, int Seconds) _autoCollapse;
+        private bool _waitingForTrayOperation;
         private bool _isTrayFlyoutOpen;
         private bool _isExternalDragActive;
         private bool _isInternalReorderActive;
@@ -35,11 +37,10 @@ namespace TrayDrop
             _isPrimaryInstance = TryAcquireSingleInstance();
             _settingsService = new AppSettingsService();
 
-            _collapseTimer = new DispatcherTimer
-            {
-                Interval = TimeSpan.FromMilliseconds(700)
-            };
+            _autoCollapse = (_settingsService.Current.AutoCollapseEnabled, _settingsService.Current.AutoCollapseDelaySeconds);
+            _collapseTimer = new DispatcherTimer();
             _collapseTimer.Tick += (_, _) => CollapseIfPointerIsAway();
+            _settingsService.SettingsChanged += OnAutoCollapseSettingsChanged;
         }
 
         protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
@@ -66,6 +67,7 @@ namespace TrayDrop
             if (_edgeIndicatorService is null)
             {
                 _edgeIndicatorService = new EdgeIndicatorService(_settingsService);
+                _edgeIndicatorService.SurfaceExpanded += OnSurfaceExpanded;
                 _edgeIndicatorService.SurfacePointerEntered += OnSurfacePointerEntered;
                 _edgeIndicatorService.SurfacePointerExited += OnSurfacePointerExited;
                 _edgeIndicatorService.TrayFlyoutOpened += OnTrayFlyoutOpened;
@@ -114,7 +116,7 @@ namespace TrayDrop
         private void HideTrayPreview()
         {
             _collapseTimer.Stop();
-            _edgeIndicatorService?.Collapse();
+            _edgeIndicatorService?.Collapse(manuallyRequested: true);
         }
 
         private void ShowSettings()
@@ -184,19 +186,19 @@ namespace TrayDrop
             ScheduleCollapse();
         }
 
+        private void OnSurfaceExpanded(object? sender, EventArgs e) => ScheduleCollapse();
+
         private void OnSurfacePointerEntered(object? sender, EventArgs e)
         {
-            _isPointerOverSurface = true;
             _collapseTimer.Stop();
             if (!_isDraggingItemsOut)
             {
-                _edgeIndicatorService?.Expand();
+                _edgeIndicatorService?.ExpandOnHover();
             }
         }
 
         private void OnSurfacePointerExited(object? sender, EventArgs e)
         {
-            _isPointerOverSurface = false;
             ScheduleCollapse();
         }
 
@@ -225,36 +227,63 @@ namespace TrayDrop
             ScheduleCollapse();
         }
 
+        private void OnAutoCollapseSettingsChanged(object? sender, AppSettings settings)
+        {
+            var updated = (settings.AutoCollapseEnabled, settings.AutoCollapseDelaySeconds);
+            if (_autoCollapse == updated)
+            {
+                return;
+            }
+            _autoCollapse = updated;
+            ScheduleCollapse();
+        }
+
+        private bool CanScheduleCollapse => _autoCollapse.Enabled &&
+            _edgeIndicatorService is { IsOpenForAutoCollapse: true, IsPointerWithinSurface: false } &&
+            !_isTrayFlyoutOpen && !_isExternalDragActive && !_isInternalReorderActive &&
+            !_isDraggingItemsOut && !_isDockDragActive && !_isSearchActive;
+
         private void ScheduleCollapse()
         {
             _collapseTimer.Stop();
+            if (!CanScheduleCollapse)
+            {
+                return;
+            }
+
+            _waitingForTrayOperation = _edgeIndicatorService?.KeepsTrayOpen == true;
+            _collapseTimer.Interval = _waitingForTrayOperation
+                ? TimeSpan.FromMilliseconds(150)
+                : TimeSpan.FromSeconds(_autoCollapse.Seconds);
             _collapseTimer.Start();
         }
 
         private void CollapseIfPointerIsAway()
         {
             _collapseTimer.Stop();
+            if (!CanScheduleCollapse)
+            {
+                return;
+            }
 
-            if (!_isPointerOverSurface && _edgeIndicatorService?.KeepsTrayOpen == true)
+            // Give a completed operation the full idle delay.
+            if (_waitingForTrayOperation || _edgeIndicatorService?.KeepsTrayOpen == true)
             {
                 ScheduleCollapse();
                 return;
             }
 
-            if (!_isPointerOverSurface && !_isTrayFlyoutOpen && !_isExternalDragActive &&
-                !_isInternalReorderActive && !_isDraggingItemsOut && !_isDockDragActive &&
-                !_isSearchActive)
-            {
-                _edgeIndicatorService?.Collapse();
-            }
+            _edgeIndicatorService?.Collapse();
         }
 
         private void ExitApplication()
         {
             _collapseTimer.Stop();
+            _settingsService.SettingsChanged -= OnAutoCollapseSettingsChanged;
 
             if (_edgeIndicatorService is not null)
             {
+                _edgeIndicatorService.SurfaceExpanded -= OnSurfaceExpanded;
                 _edgeIndicatorService.SurfacePointerEntered -= OnSurfacePointerEntered;
                 _edgeIndicatorService.SurfacePointerExited -= OnSurfacePointerExited;
                 _edgeIndicatorService.TrayFlyoutOpened -= OnTrayFlyoutOpened;

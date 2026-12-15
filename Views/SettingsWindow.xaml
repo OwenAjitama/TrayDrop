@@ -26,6 +26,36 @@
             <Style TargetType="Slider">
                 <Setter Property="HorizontalAlignment" Value="Stretch" />
             </Style>
+            <Style x:Key="SettingsPageLayout" TargetType="StackPanel">
+                <Setter Property="MaxWidth" Value="720" />
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="Spacing" Value="16" />
+                <Setter Property="Margin" Value="20,16,24,28" />
+            </Style>
+            <Style x:Key="SettingsPageTitle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="28" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="Margin" Value="0,0,0,2" />
+                <Setter Property="AutomationProperties.HeadingLevel" Value="Level1" />
+            </Style>
+            <Style x:Key="SettingsSectionTitle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="17" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="AutomationProperties.HeadingLevel" Value="Level2" />
+            </Style>
+            <Style x:Key="SettingsCard" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Padding" Value="16,14" />
+            </Style>
+            <Style x:Key="SettingsHint" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
         </Grid.Resources>
 
         <NavigationView
@@ -38,7 +68,10 @@
             OpenPaneLength="220"
             SelectionChanged="OnNavigationSelectionChanged">
             <NavigationView.MenuItems>
-                <NavigationViewItem Content="{loc:Translate Text='外观'}" Tag="Appearance" IsSelected="True">
+                <NavigationViewItem Content="{loc:Translate Text='托盘'}" Tag="Tray" IsSelected="True">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE8B7;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="{loc:Translate Text='外观'}" Tag="Appearance">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE790;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
                 <NavigationViewItem Content="{loc:Translate Text='快捷键'}" Tag="Hotkeys">
@@ -55,211 +88,283 @@
                 </NavigationViewItem>
             </NavigationView.MenuItems>
 
-            <Grid Padding="24,20,24,24">
-                <ScrollViewer x:Name="AppearancePage" VerticalScrollBarVisibility="Auto">
-                    <StackPanel Spacing="18">
-                        <StackPanel Spacing="4">
-                            <TextBlock Text="{loc:Translate Text='外观'}" FontSize="26" FontWeight="SemiBold" />
-                            <TextBlock Text="{loc:Translate Text='调整浮标和展开托盘的显示方式'}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        </StackPanel>
-                        <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
-                        <StackPanel Spacing="6">
-                            <TextBlock Text="{loc:Translate Text='浮标位置'}" />
-                            <ComboBox x:Name="SideComboBox" AutomationProperties.Name="{loc:Translate Text='浮标位置'}" SelectionChanged="OnSettingChanged">
-                                <ComboBoxItem Content="{loc:Translate Text='右侧'}" Tag="Right" />
-                                <ComboBoxItem Content="{loc:Translate Text='左侧'}" Tag="Left" />
-                                <ComboBoxItem Content="{loc:Translate Text='顶部'}" Tag="Top" />
-                            </ComboBox>
-                        </StackPanel>
-                        <StackPanel Spacing="6">
-                            <TextBlock Text="{loc:Translate Text='位置偏移'}" />
-                            <Slider x:Name="OffsetSlider" AutomationProperties.Name="{loc:Translate Text='位置偏移'}" Minimum="0" Maximum="1" StepFrequency="0.01" ValueChanged="OnSettingChanged" />
-                        </StackPanel>
-                        <StackPanel Spacing="6">
-                            <TextBlock Text="{loc:Translate Text='显示位置策略'}" />
-                            <ComboBox x:Name="DisplayStrategyComboBox" AutomationProperties.Name="{loc:Translate Text='显示位置策略'}" SelectionChanged="OnSettingChanged">
-                                <ComboBoxItem Content="{loc:Translate Text='主显示器'}" Tag="Primary" />
-                                <ComboBoxItem Content="{loc:Translate Text='鼠标所在显示器'}" Tag="Pointer" />
-                            </ComboBox>
-                        </StackPanel>
-                        <StackPanel Spacing="6">
-                            <TextBlock Text="{loc:Translate Text='展开面板大小'}" />
-                            <ComboBox x:Name="PanelSizeComboBox" AutomationProperties.Name="{loc:Translate Text='展开面板大小'}" SelectionChanged="OnSettingChanged">
-                                <ComboBoxItem Content="{loc:Translate Text='紧凑'}" Tag="Compact" />
-                                <ComboBoxItem Content="{loc:Translate Text='标准'}" Tag="Standard" />
-                                <ComboBoxItem Content="{loc:Translate Text='宽松'}" Tag="Relaxed" />
-                                <ComboBoxItem Content="{loc:Translate Text='自定义（拖拽调整）'}" Tag="Custom" />
-                            </ComboBox>
-                        </StackPanel>
-                        <StackPanel Spacing="6">
-                            <ComboBox
-                                x:Name="TrayMaterialComboBox"
-                                Header="{loc:Translate Text='托盘材质'}"
-                                SelectionChanged="OnTrayMaterialChanged">
-                                <ComboBoxItem Content="{loc:Translate Text='纯色'}" Tag="Solid" />
-                                <ComboBoxItem Content="{loc:Translate Text='亚克力'}" Tag="Acrylic" />
-                                <ComboBoxItem Content="{loc:Translate Text='薄亚克力'}" Tag="ThinAcrylic" />
-                                <ComboBoxItem Content="{loc:Translate Text='云母'}" Tag="Mica" />
-                                <ComboBoxItem Content="{loc:Translate Text='云母 Alt'}" Tag="MicaAlt" />
-                            </ComboBox>
-                            <TextBlock
-                                Text="{loc:Translate Text='所选材质不可用时，托盘会使用跟随系统主题的纯色。'}"
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        </StackPanel>
-                        <StackPanel Spacing="6">
-                            <ComboBox
-                                x:Name="LanguageComboBox"
-                                Header="{loc:Translate Text='显示语言'}"
-                                SelectionChanged="OnLanguageSelectionChanged" />
-                            <TextBlock
-                                x:Name="LanguageRestartHint"
-                                AutomationProperties.LiveSetting="Polite"
-                                Text="{loc:Translate Text='下次启动 TrayDrop 时应用语言设置。'}"
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        </StackPanel>
-                        <Button Content="{loc:Translate Text='恢复外观默认值'}" HorizontalAlignment="Left" Click="OnResetClicked" />
+            <Grid>
+                <ScrollViewer x:Name="TrayPage" VerticalScrollBarVisibility="Auto" HorizontalScrollMode="Disabled">
+                    <StackPanel Style="{StaticResource SettingsPageLayout}">
+                        <TextBlock Style="{StaticResource SettingsPageTitle}" Text="{loc:Translate Text='托盘'}" />
+                        <Border Style="{StaticResource SettingsCard}">
+                            <StackPanel Spacing="12">
+                                <ToggleSwitch
+                                    x:Name="AutoCollapseToggle"
+                                    Toggled="OnAutoCollapseToggled"
+                                    OnContent="{loc:Translate Text='延时收起'}"
+                                    OffContent="{loc:Translate Text='仅手动收起'}">
+                                    <ToggleSwitch.Header>
+                                        <TextBlock Text="{loc:Translate Text='自动收起'}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                                    </ToggleSwitch.Header>
+                                </ToggleSwitch>
+                                <TextBlock Style="{StaticResource SettingsHint}"
+                                    Text="{loc:Translate Text='鼠标离开托盘且操作完成后开始计时。关闭后可用托盘上的收起按钮。'}" />
+                                <NumberBox
+                                    x:Name="AutoCollapseDelayBox"
+                                    Header="{loc:Translate Text='等待时间（秒）'}"
+                                    HorizontalAlignment="Left"
+                                    MinWidth="136"
+                                    Minimum="1"
+                                    SmallChange="1"
+                                    LargeChange="5"
+                                    SpinButtonPlacementMode="Inline"
+                                    ValueChanged="OnAutoCollapseDelayChanged"
+                                    LostFocus="OnAutoCollapseDelayLostFocus" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource SettingsCard}">
+                            <StackPanel Spacing="12">
+                                <TextBlock Style="{StaticResource SettingsSectionTitle}" Text="{loc:Translate Text='屏幕位置'}" />
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="{loc:Translate Text='浮标位置'}" />
+                                    <ComboBox x:Name="SideComboBox" AutomationProperties.Name="{loc:Translate Text='浮标位置'}" SelectionChanged="OnSettingChanged">
+                                        <ComboBoxItem Content="{loc:Translate Text='右侧'}" Tag="Right" />
+                                        <ComboBoxItem Content="{loc:Translate Text='左侧'}" Tag="Left" />
+                                        <ComboBoxItem Content="{loc:Translate Text='顶部'}" Tag="Top" />
+                                    </ComboBox>
+                                </StackPanel>
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="{loc:Translate Text='位置偏移'}" />
+                                    <Slider x:Name="OffsetSlider" AutomationProperties.Name="{loc:Translate Text='位置偏移'}" Minimum="0" Maximum="1" StepFrequency="0.01" ValueChanged="OnSettingChanged" />
+                                </StackPanel>
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="{loc:Translate Text='显示位置策略'}" />
+                                    <ComboBox x:Name="DisplayStrategyComboBox" AutomationProperties.Name="{loc:Translate Text='显示位置策略'}" SelectionChanged="OnSettingChanged">
+                                        <ComboBoxItem Content="{loc:Translate Text='主显示器'}" Tag="Primary" />
+                                        <ComboBoxItem Content="{loc:Translate Text='鼠标所在显示器'}" Tag="Pointer" />
+                                    </ComboBox>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource SettingsCard}">
+                            <StackPanel Spacing="12">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="{loc:Translate Text='展开面板大小'}" />
+                                    <ComboBox x:Name="PanelSizeComboBox" AutomationProperties.Name="{loc:Translate Text='展开面板大小'}" SelectionChanged="OnSettingChanged">
+                                        <ComboBoxItem Content="{loc:Translate Text='紧凑'}" Tag="Compact" />
+                                        <ComboBoxItem Content="{loc:Translate Text='标准'}" Tag="Standard" />
+                                        <ComboBoxItem Content="{loc:Translate Text='宽松'}" Tag="Relaxed" />
+                                        <ComboBoxItem Content="{loc:Translate Text='自定义（拖拽调整）'}" Tag="Custom" />
+                                    </ComboBox>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <Button Content="{loc:Translate Text='恢复托盘位置和尺寸'}" Click="OnResetTrayLayoutClicked" />
                     </StackPanel>
                 </ScrollViewer>
 
-                <ScrollViewer x:Name="HotkeysPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
-                    <StackPanel Spacing="20">
-                        <StackPanel Spacing="4">
-                            <TextBlock Text="{loc:Translate Text='快捷键'}" FontSize="26" FontWeight="SemiBold" />
-                            <TextBlock Text="{loc:Translate Text='快捷键在 TrayDrop 隐藏时也能使用'}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        </StackPanel>
-                        <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
-                        <StackPanel Spacing="8">
-                            <TextBlock Text="{loc:Translate Text='显示或隐藏托盘与浮标'}" FontWeight="SemiBold" />
-                            <Button x:Name="ToggleHotkeyButton"
-                                AutomationProperties.Name="{loc:Translate Text='显示或隐藏托盘与浮标'}"
-                                MinHeight="36"
-                                AutomationProperties.HelpText="{loc:Translate Text='更改快捷键'}"
-                                Click="OnHotkeyCaptureClicked"
-                                LostFocus="OnHotkeyCaptureLostFocus"
-                                KeyDown="OnHotkeyCaptureKeyDown" />
-                        </StackPanel>
-                        <StackPanel Spacing="8">
-                            <TextBlock Text="{loc:Translate Text='复制托盘全部内容'}" FontWeight="SemiBold" />
-                            <Button x:Name="CopyAllHotkeyButton"
-                                AutomationProperties.Name="{loc:Translate Text='复制托盘全部内容'}"
-                                MinHeight="36"
-                                AutomationProperties.HelpText="{loc:Translate Text='更改快捷键'}"
-                                Click="OnHotkeyCaptureClicked"
-                                LostFocus="OnHotkeyCaptureLostFocus"
-                                KeyDown="OnHotkeyCaptureKeyDown" />
-                        </StackPanel>
-                        <StackPanel Spacing="8">
-                            <ToggleSwitch
-                                x:Name="MonitorFileClipboardToggle"
-                                AutomationProperties.Name="{loc:Translate Text='自动将复制到系统剪贴板的文件加入托盘'}"
-                                OffContent="{loc:Translate Text='关闭'}"
-                                OnContent="{loc:Translate Text='开启'}"
-                                Toggled="OnClipboardMonitorToggled">
-                                <ToggleSwitch.Header>
-                                    <TextBlock Text="{loc:Translate Text='自动将复制到系统剪贴板的文件加入托盘'}" TextWrapping="Wrap" />
-                                </ToggleSwitch.Header>
-                            </ToggleSwitch>
-                            <TextBlock
-                                Text="{loc:Translate Text='开启后，使用 Ctrl+C 复制文件时会自动暂存；TrayDrop 自己写入剪贴板的内容会被忽略。'}"
-                                TextWrapping="Wrap"
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        </StackPanel>
-                        <StackPanel x:Name="CaptureSelectionHotkeyPanel" Spacing="8">
-                            <TextBlock Text="{loc:Translate Text='将文件资源管理器中的选中项目存入托盘'}" FontWeight="SemiBold" />
-                            <Button x:Name="CaptureHotkeyButton"
-                                AutomationProperties.Name="{loc:Translate Text='将文件资源管理器中的选中项目存入托盘'}"
-                                MinHeight="36"
-                                AutomationProperties.HelpText="{loc:Translate Text='更改快捷键'}"
-                                Click="OnHotkeyCaptureClicked"
-                                LostFocus="OnHotkeyCaptureLostFocus"
-                                KeyDown="OnHotkeyCaptureKeyDown" />
-                            <TextBlock Text="{loc:Translate Text='开启剪贴板监听后，此快捷键会暂停使用。'}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        </StackPanel>
-                        <StackPanel Spacing="8">
-                            <TextBlock Text="{loc:Translate Text='按托盘顺序复制第 1–9 个项目'}" FontWeight="SemiBold" />
-                            <Button x:Name="CopyByIndexHotkeyButton"
-                                AutomationProperties.Name="{loc:Translate Text='按托盘顺序复制第 1–9 个项目'}"
-                                MinHeight="36"
-                                AutomationProperties.HelpText="{loc:Translate Text='更改快捷键'}"
-                                Click="OnHotkeyCaptureClicked"
-                                LostFocus="OnHotkeyCaptureLostFocus"
-                                KeyDown="OnHotkeyCaptureKeyDown" />
-                            <TextBlock x:Name="CopyByIndexPreviewText" FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        </StackPanel>
-                        <InfoBar x:Name="HotkeyStatusInfoBar" IsOpen="True" IsClosable="False" Severity="Informational" />
-                        <TextBlock Text="{loc:Translate Text='激活快捷键按钮开始录制。按 Esc 取消，按 Tab 移到下一个控件。'}" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <ScrollViewer x:Name="AppearancePage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollMode="Disabled">
+                    <StackPanel Style="{StaticResource SettingsPageLayout}">
+                        <TextBlock Style="{StaticResource SettingsPageTitle}" Text="{loc:Translate Text='外观'}" />
+                        <Border Style="{StaticResource SettingsCard}">
+                            <StackPanel Spacing="12">
+                                <StackPanel Spacing="6">
+                                    <ComboBox
+                                        x:Name="TrayMaterialComboBox"
+                                        Header="{loc:Translate Text='托盘材质'}"
+                                        SelectionChanged="OnTrayMaterialChanged">
+                                        <ComboBoxItem Content="{loc:Translate Text='纯色'}" Tag="Solid" />
+                                        <ComboBoxItem Content="{loc:Translate Text='亚克力'}" Tag="Acrylic" />
+                                        <ComboBoxItem Content="{loc:Translate Text='薄亚克力'}" Tag="ThinAcrylic" />
+                                        <ComboBoxItem Content="{loc:Translate Text='云母'}" Tag="Mica" />
+                                        <ComboBoxItem Content="{loc:Translate Text='云母 Alt'}" Tag="MicaAlt" />
+                                    </ComboBox>
+                                    <TextBlock
+                                        Text="{loc:Translate Text='所选材质不可用时，托盘会使用跟随系统主题的纯色。'}"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource SettingsCard}">
+                            <StackPanel Spacing="12">
+                                <StackPanel Spacing="6">
+                                    <ComboBox
+                                        x:Name="LanguageComboBox"
+                                        Header="{loc:Translate Text='显示语言'}"
+                                        SelectionChanged="OnLanguageSelectionChanged" />
+                                    <TextBlock
+                                        x:Name="LanguageRestartHint"
+                                        AutomationProperties.LiveSetting="Polite"
+                                        Text="{loc:Translate Text='下次启动 TrayDrop 时应用语言设置。'}"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <Button Content="{loc:Translate Text='恢复默认材质'}" Click="OnResetClicked" />
                     </StackPanel>
                 </ScrollViewer>
 
-                <ScrollViewer x:Name="LanAccessPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
-                    <StackPanel Spacing="20">
-                        <StackPanel Spacing="4">
-                            <TextBlock Text="{loc:Translate Text='局域网访问'}" FontSize="26" FontWeight="SemiBold" />
-                            <TextBlock Text="{loc:Translate Text='通过浏览器或文件管理器访问暂存文件'}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        </StackPanel>
-                        <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
-                        <ToggleSwitch
-                            x:Name="LanWebDavToggle"
-                            AutomationProperties.Name="{loc:Translate Text='允许局域网通过浏览器或 WebDAV 访问暂存文件'}"
-                            OffContent="{loc:Translate Text='关闭'}"
-                            OnContent="{loc:Translate Text='开启'}"
-                            Toggled="OnLanWebDavToggled">
-                            <ToggleSwitch.Header>
-                                <TextBlock Text="{loc:Translate Text='允许局域网通过浏览器或 WebDAV 访问暂存文件'}" TextWrapping="Wrap" />
-                            </ToggleSwitch.Header>
-                        </ToggleSwitch>
-                        <StackPanel Spacing="8">
-                            <TextBox x:Name="LanWebDavPortTextBox"
-                                Header="{loc:Translate Text='端口'}"
-                                TextChanged="OnLanPortTextChanged" />
-                            <TextBlock x:Name="LanPortError" Visibility="Collapsed"
-                                AutomationProperties.LiveSetting="Polite"
-                                Text="{loc:Translate Text='请输入 1024 到 65535 之间的端口。'}"
-                                Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
-                            <PasswordBox x:Name="LanWebDavPasswordBox"
-                                Header="{loc:Translate Text='访问密码'}"
-                                PasswordRevealMode="Peek" />
-                            <Button x:Name="ApplyLanSettingsButton"
-                                Content="{loc:Translate Text='应用局域网设置'}"
-                                Click="OnApplyLanSettingsClicked" />
-                            <InfoBar x:Name="LanStatus" IsOpen="True" IsClosable="False" />
-                            <TextBlock
-                                x:Name="LanWebDavHintText"
-                                Text="{loc:Translate Text='同一局域网内使用 http://电脑局域网 IP:端口/tray/ 访问。浏览器可浏览和下载；文件管理器请选择 WebDAV，并使用任意用户名和上方密码。服务仅提供只读访问。'}"
-                                TextWrapping="Wrap"
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        </StackPanel>
+                <ScrollViewer x:Name="HotkeysPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollMode="Disabled">
+                    <StackPanel Style="{StaticResource SettingsPageLayout}">
+                        <TextBlock Style="{StaticResource SettingsPageTitle}" Text="{loc:Translate Text='快捷键'}" />
+                        <Border Style="{StaticResource SettingsCard}">
+                            <StackPanel Spacing="12">
+                                <TextBlock Style="{StaticResource SettingsHint}" Text="{loc:Translate Text='激活快捷键按钮开始录制。按 Esc 取消，按 Tab 移到下一个控件。'}" />
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="{loc:Translate Text='显示或隐藏托盘与浮标'}" FontWeight="SemiBold" />
+                                    <Button x:Name="ToggleHotkeyButton"
+                                        AutomationProperties.Name="{loc:Translate Text='显示或隐藏托盘与浮标'}"
+                                        MinHeight="36"
+                                        AutomationProperties.HelpText="{loc:Translate Text='更改快捷键'}"
+                                        Click="OnHotkeyCaptureClicked"
+                                        LostFocus="OnHotkeyCaptureLostFocus"
+                                        KeyDown="OnHotkeyCaptureKeyDown" />
+                                </StackPanel>
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="{loc:Translate Text='复制托盘全部内容'}" FontWeight="SemiBold" />
+                                    <Button x:Name="CopyAllHotkeyButton"
+                                        AutomationProperties.Name="{loc:Translate Text='复制托盘全部内容'}"
+                                        MinHeight="36"
+                                        AutomationProperties.HelpText="{loc:Translate Text='更改快捷键'}"
+                                        Click="OnHotkeyCaptureClicked"
+                                        LostFocus="OnHotkeyCaptureLostFocus"
+                                        KeyDown="OnHotkeyCaptureKeyDown" />
+                                </StackPanel>
+                                <StackPanel x:Name="CaptureSelectionHotkeyPanel" Spacing="8">
+                                    <TextBlock Text="{loc:Translate Text='将文件资源管理器中的选中项目存入托盘'}" FontWeight="SemiBold" />
+                                    <Button x:Name="CaptureHotkeyButton"
+                                        AutomationProperties.Name="{loc:Translate Text='将文件资源管理器中的选中项目存入托盘'}"
+                                        MinHeight="36"
+                                        AutomationProperties.HelpText="{loc:Translate Text='更改快捷键'}"
+                                        Click="OnHotkeyCaptureClicked"
+                                        LostFocus="OnHotkeyCaptureLostFocus"
+                                        KeyDown="OnHotkeyCaptureKeyDown" />
+                                    <TextBlock Text="{loc:Translate Text='开启剪贴板监听后，此快捷键会暂停使用。'}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </StackPanel>
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="{loc:Translate Text='按托盘顺序复制第 1–9 个项目'}" FontWeight="SemiBold" />
+                                    <Button x:Name="CopyByIndexHotkeyButton"
+                                        AutomationProperties.Name="{loc:Translate Text='按托盘顺序复制第 1–9 个项目'}"
+                                        MinHeight="36"
+                                        AutomationProperties.HelpText="{loc:Translate Text='更改快捷键'}"
+                                        Click="OnHotkeyCaptureClicked"
+                                        LostFocus="OnHotkeyCaptureLostFocus"
+                                        KeyDown="OnHotkeyCaptureKeyDown" />
+                                    <TextBlock x:Name="CopyByIndexPreviewText" FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </StackPanel>
+                                <InfoBar x:Name="HotkeyStatusInfoBar" IsOpen="True" IsClosable="False" Severity="Informational" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource SettingsCard}">
+                            <StackPanel Spacing="12">
+                                <TextBlock Style="{StaticResource SettingsSectionTitle}" Text="{loc:Translate Text='剪贴板'}" />
+                                <StackPanel Spacing="8">
+                                    <ToggleSwitch
+                                        x:Name="MonitorFileClipboardToggle"
+                                        AutomationProperties.Name="{loc:Translate Text='自动将复制到系统剪贴板的文件加入托盘'}"
+                                        OffContent="{loc:Translate Text='关闭'}"
+                                        OnContent="{loc:Translate Text='开启'}"
+                                        Toggled="OnClipboardMonitorToggled">
+                                        <ToggleSwitch.Header>
+                                            <TextBlock Text="{loc:Translate Text='自动将复制到系统剪贴板的文件加入托盘'}" TextWrapping="Wrap" />
+                                        </ToggleSwitch.Header>
+                                    </ToggleSwitch>
+                                    <TextBlock
+                                        Text="{loc:Translate Text='开启后，使用 Ctrl+C 复制文件时会自动暂存；TrayDrop 自己写入剪贴板的内容会被忽略。'}"
+                                        TextWrapping="Wrap"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
                 </ScrollViewer>
 
-                <ScrollViewer x:Name="StartupPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
-                    <StackPanel Spacing="20">
-                        <TextBlock Text="{loc:Translate Text='自启动'}" FontSize="26" FontWeight="SemiBold" />
-                        <ToggleSwitch x:Name="StartupToggle" AutomationProperties.Name="{loc:Translate Text='开机时自动启动 TrayDrop'}" OffContent="{loc:Translate Text='关闭'}" OnContent="{loc:Translate Text='开启'}" Toggled="OnStartupToggled">
-                            <ToggleSwitch.Header>
-                                <TextBlock Text="{loc:Translate Text='开机时自动启动 TrayDrop'}" TextWrapping="Wrap" />
-                            </ToggleSwitch.Header>
-                        </ToggleSwitch>
-                        <TextBlock x:Name="StartupStatusText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{loc:Translate Text='正在读取系统状态…'}" />
+                <ScrollViewer x:Name="LanAccessPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollMode="Disabled">
+                    <StackPanel Style="{StaticResource SettingsPageLayout}">
+                        <TextBlock Style="{StaticResource SettingsPageTitle}" Text="{loc:Translate Text='局域网访问'}" />
+                        <Border Style="{StaticResource SettingsCard}">
+                            <StackPanel Spacing="12">
+                                <ToggleSwitch
+                                    x:Name="LanWebDavToggle"
+                                    AutomationProperties.Name="{loc:Translate Text='允许局域网通过浏览器或 WebDAV 访问暂存文件'}"
+                                    OffContent="{loc:Translate Text='关闭'}"
+                                    OnContent="{loc:Translate Text='开启'}"
+                                    Toggled="OnLanWebDavToggled">
+                                    <ToggleSwitch.Header>
+                                        <TextBlock Text="{loc:Translate Text='允许局域网通过浏览器或 WebDAV 访问暂存文件'}" TextWrapping="Wrap" />
+                                    </ToggleSwitch.Header>
+                                </ToggleSwitch>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource SettingsCard}">
+                            <StackPanel Spacing="12">
+                                <StackPanel Spacing="8">
+                                    <TextBox x:Name="LanWebDavPortTextBox"
+                                        Header="{loc:Translate Text='端口'}"
+                                        TextChanged="OnLanPortTextChanged" />
+                                    <TextBlock x:Name="LanPortError" Visibility="Collapsed"
+                                        AutomationProperties.LiveSetting="Polite"
+                                        Text="{loc:Translate Text='请输入 1024 到 65535 之间的端口。'}"
+                                        Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+                                    <PasswordBox x:Name="LanWebDavPasswordBox"
+                                        Header="{loc:Translate Text='访问密码'}"
+                                        PasswordRevealMode="Peek" />
+                                    <Button x:Name="ApplyLanSettingsButton"
+                                        Content="{loc:Translate Text='应用局域网设置'}"
+                                        Click="OnApplyLanSettingsClicked" />
+                                    <InfoBar x:Name="LanStatus" IsOpen="True" IsClosable="False" />
+                                    <TextBlock
+                                        x:Name="LanWebDavHintText"
+                                        Text="{loc:Translate Text='同一局域网内使用 http://电脑局域网 IP:端口/tray/ 访问。浏览器可浏览和下载；文件管理器请选择 WebDAV，并使用任意用户名和上方密码。服务仅提供只读访问。'}"
+                                        TextWrapping="Wrap"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
                 </ScrollViewer>
 
-                <ScrollViewer x:Name="AboutPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
-                    <StackPanel Spacing="20">
-                        <StackPanel HorizontalAlignment="Center" Spacing="8">
-                            <Image
-                                Width="96"
-                                Height="96"
-                                Source="ms-appx:///Assets/TrayDropLogo.png"
-                                Stretch="Uniform" />
-                            <TextBlock Text="{loc:Translate Text='TrayDrop 暂寄'}" FontSize="30" FontWeight="SemiBold" HorizontalAlignment="Center" />
-                            <TextBlock x:Name="AppVersionText" HorizontalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        </StackPanel>
-                        <StackPanel Spacing="8">
-                            <TextBlock Text="{loc:Translate Text='更新'}" FontSize="20" FontWeight="SemiBold" />
-                            <TextBlock Text="{loc:Translate Text='通过 Microsoft Store 获取正式版本和后续更新。'}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                            <Button Content="{loc:Translate Text='去 Microsoft Store 更新'}" HorizontalAlignment="Left" Click="OnOpenStoreClicked" />
-                        </StackPanel>
+                <ScrollViewer x:Name="StartupPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollMode="Disabled">
+                    <StackPanel Style="{StaticResource SettingsPageLayout}">
+                        <TextBlock Style="{StaticResource SettingsPageTitle}" Text="{loc:Translate Text='自启动'}" />
+                        <Border Style="{StaticResource SettingsCard}">
+                            <StackPanel Spacing="12">
+                                <ToggleSwitch x:Name="StartupToggle" AutomationProperties.Name="{loc:Translate Text='开机时自动启动 TrayDrop'}" OffContent="{loc:Translate Text='关闭'}" OnContent="{loc:Translate Text='开启'}" Toggled="OnStartupToggled">
+                                    <ToggleSwitch.Header>
+                                        <TextBlock Text="{loc:Translate Text='开机时自动启动 TrayDrop'}" TextWrapping="Wrap" />
+                                    </ToggleSwitch.Header>
+                                </ToggleSwitch>
+                                <TextBlock x:Name="StartupStatusText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{loc:Translate Text='正在读取系统状态…'}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <ScrollViewer x:Name="AboutPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollMode="Disabled">
+                    <StackPanel Style="{StaticResource SettingsPageLayout}">
+                        <TextBlock Style="{StaticResource SettingsPageTitle}" Text="{loc:Translate Text='关于'}" />
+                        <Border Style="{StaticResource SettingsCard}">
+                            <StackPanel Spacing="12">
+                                <Grid ColumnSpacing="14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Image Width="56" Height="56"
+                                        Source="ms-appx:///Assets/TrayDropLogo.png"
+                                        Stretch="Uniform" />
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+                                        <TextBlock Style="{StaticResource SettingsSectionTitle}" Text="{loc:Translate Text='TrayDrop 暂寄'}" />
+                                        <TextBlock x:Name="AppVersionText" Style="{StaticResource SettingsHint}" />
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource SettingsCard}">
+                            <StackPanel Spacing="12">
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="{loc:Translate Text='更新'}" Style="{StaticResource SettingsSectionTitle}" />
+                                    <TextBlock Text="{loc:Translate Text='通过 Microsoft Store 获取正式版本和后续更新。'}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <Button Content="{loc:Translate Text='去 Microsoft Store 更新'}" HorizontalAlignment="Left" Click="OnOpenStoreClicked" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
                 </ScrollViewer>
             </Grid>

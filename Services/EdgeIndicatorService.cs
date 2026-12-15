@@ -14,6 +14,7 @@ namespace TrayDrop.Services
             _settingsService = settingsService;
         }
 
+        public event EventHandler? SurfaceExpanded;
         public event EventHandler? SurfacePointerEntered;
         public event EventHandler? SurfacePointerExited;
         public event EventHandler? TrayFlyoutOpened;
@@ -40,6 +41,8 @@ namespace TrayDrop.Services
             if (_edgeTrayWindow is null)
             {
                 _edgeTrayWindow = new EdgeTrayWindow(_settingsService);
+                _edgeTrayWindow.SurfaceExpanded += (_, _) =>
+                    SurfaceExpanded?.Invoke(this, EventArgs.Empty);
                 _edgeTrayWindow.SurfacePointerEntered += (_, _) =>
                     SurfacePointerEntered?.Invoke(this, EventArgs.Empty);
                 _edgeTrayWindow.SurfacePointerExited += (_, _) =>
@@ -75,6 +78,8 @@ namespace TrayDrop.Services
             _edgeTrayWindow.ShowSurface();
         }
 
+        internal bool IsOpenForAutoCollapse => _edgeTrayWindow?.IsOpenForAutoCollapse == true;
+        internal bool IsPointerWithinSurface => _edgeTrayWindow?.IsPointerWithinSurface == true;
         internal bool KeepsTrayOpen => _edgeTrayWindow?.KeepsTrayOpen == true;
 
         public void Expand()
@@ -82,9 +87,14 @@ namespace TrayDrop.Services
             _edgeTrayWindow?.Expand();
         }
 
-        public void Collapse()
+        internal void ExpandOnHover()
         {
-            _edgeTrayWindow?.Collapse();
+            _edgeTrayWindow?.ExpandOnHover();
+        }
+
+        public void Collapse(bool manuallyRequested = false)
+        {
+            _edgeTrayWindow?.Collapse(manuallyRequested);
         }
 
         public void CollapseImmediately()

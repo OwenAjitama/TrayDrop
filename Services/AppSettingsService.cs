@@ -141,6 +141,8 @@ namespace TrayDrop.Services
                 PanelHeight = Math.Clamp(settings.PanelHeight, 360, 900),
                 PanelSizePreset = preset,
                 DisplayStrategy = displayStrategy,
+                AutoCollapseEnabled = settings.AutoCollapseEnabled,
+                AutoCollapseDelaySeconds = Math.Clamp(settings.AutoCollapseDelaySeconds, 1, AppSettings.MaximumAutoCollapseDelaySeconds),
                 ToggleHotkeyModifiers = SanitizeHotkeyModifiers(settings.ToggleHotkeyModifiers),
                 ToggleHotkeyKey = SanitizeHotkeyKey(settings.ToggleHotkeyKey, "T"),
                 CopyAllHotkeyModifiers = SanitizeHotkeyModifiers(settings.CopyAllHotkeyModifiers),

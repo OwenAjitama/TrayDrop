@@ -215,5 +215,16 @@
   "已恢复 {0} 项": "Éléments restaurés : {0}",
   "正在导出…": "Exportation en cours…",
   "没有可导出的项目": "Aucun élément disponible à exporter",
-  "已导出 {0} 项，跳过 {1} 项不可用的文件。": "Éléments exportés : {0}. Éléments indisponibles ignorés : {1}."
+  "已导出 {0} 项，跳过 {1} 项不可用的文件。": "Éléments exportés : {0}. Éléments indisponibles ignorés : {1}.",
+  "托盘": "Plateau",
+  "延时收起": "Après un délai",
+  "仅手动收起": "Manuellement seulement",
+  "自动收起": "Réduire automatiquement",
+  "鼠标离开托盘且操作完成后开始计时。关闭后可用托盘上的收起按钮。": "Le délai démarre lorsque le pointeur a quitté le plateau et que l’opération en cours est terminée. Si l’option est désactivée, utilisez le bouton de réduction du plateau.",
+  "等待时间（秒）": "Délai (secondes)",
+  "屏幕位置": "Position à l’écran",
+  "恢复托盘位置和尺寸": "Réinitialiser la position et la taille",
+  "恢复默认材质": "Réinitialiser le matériau",
+  "剪贴板": "Presse-papiers",
+  "收起到浮标": "Réduire à la poignée latérale"
 }

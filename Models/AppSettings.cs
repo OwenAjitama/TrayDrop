@@ -2,6 +2,7 @@ namespace TrayDrop.Models
 {
     public sealed class AppSettings
     {
+        public const int MaximumAutoCollapseDelaySeconds = 120;
         public const string DefaultTrayMaterial = "MicaAlt";
 
         public string TrayMaterial { get; set; } = DefaultTrayMaterial;
@@ -26,6 +27,8 @@ namespace TrayDrop.Models
         public string PanelSizePreset { get; set; } = "Standard";
 
         public string DisplayStrategy { get; set; } = "Primary";
+        public bool AutoCollapseEnabled { get; set; } = true;
+        public int AutoCollapseDelaySeconds { get; set; } = 1;
 
         public string ToggleHotkeyModifiers { get; set; } = "Ctrl+Alt";
 
@@ -74,6 +77,8 @@ namespace TrayDrop.Models
                 PanelHeight = PanelHeight,
                 PanelSizePreset = PanelSizePreset,
                 DisplayStrategy = DisplayStrategy,
+                AutoCollapseEnabled = AutoCollapseEnabled,
+                AutoCollapseDelaySeconds = AutoCollapseDelaySeconds,
                 ToggleHotkeyModifiers = ToggleHotkeyModifiers,
                 ToggleHotkeyKey = ToggleHotkeyKey,
                 CopyAllHotkeyModifiers = CopyAllHotkeyModifiers,

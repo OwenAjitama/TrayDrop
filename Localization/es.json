@@ -215,5 +215,16 @@
   "已恢复 {0} 项": "Elementos restaurados: {0}",
   "正在导出…": "Exportando…",
   "没有可导出的项目": "No hay elementos disponibles para exportar",
-  "已导出 {0} 项，跳过 {1} 项不可用的文件。": "Elementos exportados: {0}. No disponibles omitidos: {1}."
+  "已导出 {0} 项，跳过 {1} 项不可用的文件。": "Elementos exportados: {0}. No disponibles omitidos: {1}.",
+  "托盘": "Bandeja",
+  "延时收起": "Tras un retraso",
+  "仅手动收起": "Solo manualmente",
+  "自动收起": "Contraer automáticamente",
+  "鼠标离开托盘且操作完成后开始计时。关闭后可用托盘上的收起按钮。": "La cuenta atrás empieza cuando el puntero sale de la bandeja y termina la operación en curso. Si desactivas esta opción, usa el botón de minimizar de la bandeja.",
+  "等待时间（秒）": "Espera (segundos)",
+  "屏幕位置": "Posición en pantalla",
+  "恢复托盘位置和尺寸": "Restablecer posición y tamaño",
+  "恢复默认材质": "Restablecer material",
+  "剪贴板": "Portapapeles",
+  "收起到浮标": "Minimizar al tirador del borde"
 }
