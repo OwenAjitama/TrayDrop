@@ -40,9 +40,17 @@ namespace TrayDrop.Views
             _settingsService = settingsService;
             _isLoading = true;
             InitializeComponent();
-            LocalizationService.Apply(SettingsContent);
+            SettingsContent.Language = LocalizationService.LanguageTag;
+            foreach (var (tag, name) in LocalizationService.Languages)
+            {
+                LanguageComboBox.Items.Add(new ComboBoxItem
+                {
+                    Tag = tag,
+                    Content = tag == LocalizationService.SystemLanguage ? LocalizationService.T(name) : name
+                });
+            }
             _isInitialized = true;
-            Title = LocalizationService.IsEnglish ? "TrayDrop Settings" : "TrayDrop 暂寄 设置";
+            Title = LocalizationService.T("TrayDrop 暂寄 设置");
             _windowHandle = WindowNative.GetWindowHandle(this);
             var windowId = Microsoft.UI.Win32Interop.GetWindowIdFromWindow(_windowHandle);
             _appWindow = AppWindow.GetFromWindowId(windowId);
@@ -63,6 +71,16 @@ namespace TrayDrop.Views
         {
             _isLoading = true;
 
+            foreach (ComboBoxItem language in LanguageComboBox.Items)
+            {
+                if (language.Tag is string tag && tag == settings.DisplayLanguage)
+                {
+                    LanguageComboBox.SelectedItem = language;
+                    break;
+                }
+            }
+
+            UpdateLanguageRestartHint(settings.DisplayLanguage);
             SelectSide(settings.DockEdge);
             OffsetSlider.Value = settings.IndicatorOffset;
             SelectPanelSizePreset(settings.PanelSizePreset);
@@ -84,6 +102,26 @@ namespace TrayDrop.Views
             _ = RefreshStartupStatusAsync();
         }
 
+        private void OnLanguageSelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_isLoading || LanguageComboBox.SelectedItem is not ComboBoxItem { Tag: string tag })
+            {
+                return;
+            }
+
+            var updated = _settingsService.Current.Clone();
+            updated.DisplayLanguage = tag;
+            _settingsService.Save(updated);
+            UpdateLanguageRestartHint(tag);
+        }
+
+        private void UpdateLanguageRestartHint(string tag)
+        {
+            LanguageRestartHint.Visibility = tag == LocalizationService.Preference
+                ? Visibility.Collapsed
+                : Visibility.Visible;
+        }
+
         private void OnSettingChanged(object sender, object e)
         {
             if (!_isInitialized || _isLoading)
@@ -96,7 +134,7 @@ namespace TrayDrop.Views
 
         private void OnResetClicked(object sender, RoutedEventArgs e)
         {
-            var defaults = new AppSettings();
+            var defaults = new AppSettings { DisplayLanguage = _settingsService.Current.DisplayLanguage };
             defaults.SettingsWindowLeft = _settingsService.Current.SettingsWindowLeft;
             defaults.SettingsWindowTop = _settingsService.Current.SettingsWindowTop;
             defaults.SettingsWindowWidth = _settingsService.Current.SettingsWindowWidth;
@@ -620,8 +658,6 @@ namespace TrayDrop.Views
 
         private void OnSettingsContentLoaded(object sender, RoutedEventArgs e)
         {
-            // NavigationView realizes its menu items during loading; localize them after realization.
-            LocalizationService.Apply(SettingsContent);
             if (_entranceAnimationPlayed || !new Windows.UI.ViewManagement.UISettings().AnimationsEnabled)
             {
                 return;

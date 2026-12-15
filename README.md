@@ -37,7 +37,7 @@ GitHub 安装包尚未做 Authenticode 签名，Windows 可能显示 SmartScreen
 3. 把文件拖进其他窗口，或按 **Ctrl + Alt + C** 将有效项目复制到剪贴板。需要另存整批文件时，可以导出到文件夹或 ZIP。
 
 - **固定与检索**。将常用文件固定在列表顶部。支持搜索、筛选、多选、分组和排序。
-- **适配桌面**。可调整浮标边缘、展开尺寸、快捷键和多显示器定位，支持简体中文、英语及浅色和深色外观。
+- **适配桌面**。可调整浮标边缘、展开尺寸、快捷键和多显示器定位，支持浅色和深色外观。在「设置 → 外观 → 显示语言」可跟随 Windows，或选择简体中文、繁体中文、英语、德语、法语、西班牙语、俄语、乌克兰语、韩语和日语。重启 TrayDrop 后生效。
 - **在局域网取用**。可手动开启只读 WebDAV，以密码从同一网络的浏览器或文件管理器访问暂存项。服务默认关闭，使用 HTTP，请仅在信任的局域网启用。
 
 <a name="agent-handoff"></a>
@@ -55,7 +55,7 @@ GitHub 安装包尚未做 Authenticode 签名，Windows 可能显示 SmartScreen
 | 拖入、拖出、图标和预览 | 在 `EdgeTrayWindow.xaml.cs` 搜 `AddStorageItemsToTrayAsync`、`OnTrayItemDragOutStarting`、`LoadThumbnailAsync`、`ShowPreviewAsync`。模型见 [TrayItem.cs](Models/TrayItem.cs)。 |
 | 搜索、排序、分组、多选、固定、删除和导出 | 在 `EdgeTrayWindow.xaml.cs` 搜 `RefreshVisibleItems`、`ApplyCurrentSort`、`OnTogglePinClicked`、`OnDeleteSelectedItemsClicked`、`OnExportZipClicked`、`OnExportFolderClicked`。`_trayItems` 是主列表，`_visibleTrayItems` 和 `_visibleTrayRows` 用于显示。 |
 | 全局快捷键、资源管理器选区、剪贴板 | 在 `EdgeTrayWindow.xaml.cs` 搜 `RegisterConfiguredHotkeys`、`CaptureExplorerSelectionAsync`、`ProcessClipboardFilesAsync`、`CopyTrayItemByIndexAsync`。设置界面在 [SettingsWindow.xaml](Views/SettingsWindow.xaml) 及其 [代码后置](Views/SettingsWindow.xaml.cs)。 |
-| 设置、旧数据兼容、语言、列表恢复 | [AppSettings.cs](Models/AppSettings.cs) 定义默认值和 `Clone`，[AppSettingsService.cs](Services/AppSettingsService.cs) 负责 `Sanitize`、保存与通知，[TrayItemPersistenceService.cs](Services/TrayItemPersistenceService.cs) 负责列表 JSON，[LocalizationService.cs](Services/LocalizationService.cs) 负责中英文案。 |
+| 设置、旧数据兼容、语言、列表恢复 | [AppSettings.cs](Models/AppSettings.cs) 定义默认值和 `Clone`，[AppSettingsService.cs](Services/AppSettingsService.cs) 负责 `Sanitize`、保存与通知，[TrayItemPersistenceService.cs](Services/TrayItemPersistenceService.cs) 负责列表 JSON，[LocalizationService.cs](Services/LocalizationService.cs) 负责按语言读取嵌入式文案；维护翻译时同步更新 Localization 目录。 |
 | 局域网访问 | [LanWebDavService.cs](Services/LanWebDavService.cs) 管理监听、身份验证和只读访问，从持久化列表读取可用条目。配置在「局域网访问」设置页。 |
 | 打包、版本、自启动 | [TrayDrop.csproj](TrayDrop.csproj)、[Package.appxmanifest](Package.appxmanifest)、[Build-Release.ps1](scripts/Build-Release.ps1)、[TrayDrop.iss](scripts/TrayDrop.iss) 和 [launchSettings.json](Properties/launchSettings.json)。 |
 

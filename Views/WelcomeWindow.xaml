@@ -2,6 +2,7 @@
 <Window
     x:Class="TrayDrop.Views.WelcomeWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:loc="using:TrayDrop.Services"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="欢迎使用 TrayDrop 暂寄">
 
@@ -25,7 +26,7 @@
                 HorizontalAlignment="Stretch"
                 Spacing="20">
                 <TextBlock
-                    Text="欢迎使用 TrayDrop 暂寄"
+                    Text="{loc:Translate Text='欢迎使用 TrayDrop 暂寄'}"
 
                     FontSize="24"
                     FontWeight="SemiBold"
@@ -37,11 +38,11 @@
                     HorizontalAlignment="Center"
                     Source="ms-appx:///Assets/TrayDropLogo.png"
                     Stretch="Uniform"
-                    AutomationProperties.Name="TrayDrop 暂寄" />
+                    AutomationProperties.Name="{loc:Translate Text='TrayDrop 暂寄'}" />
                 <TextBlock
                     MaxWidth="440"
                     HorizontalAlignment="Center"
-                    Text="把文件拖到屏幕边缘的浮标，即可临时暂存。&#x0a;需要使用时，悬停打开托盘，再拖出到目标位置。"
+                    Text="{loc:Translate Text='把文件拖到屏幕边缘的浮标，即可临时暂存。&#x0a;需要使用时，悬停打开托盘，再拖出到目标位置。'}"
 
                     FontSize="15"
                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -53,7 +54,7 @@
 
         <Button
             Grid.Row="1"
-            Content="开始探索"
+            Content="{loc:Translate Text='开始探索'}"
             HorizontalAlignment="Right"
             MinWidth="112"
             MinHeight="44"

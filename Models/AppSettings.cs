@@ -2,6 +2,8 @@ namespace TrayDrop.Models
 {
     public sealed class AppSettings
     {
+        public string DisplayLanguage { get; set; } = "system";
+
         public string IndicatorSide { get; set; } = "Right";
 
         public string DockEdge { get; set; } = string.Empty;
@@ -55,6 +57,7 @@ namespace TrayDrop.Models
         {
             return new AppSettings
             {
+                DisplayLanguage = DisplayLanguage,
                 IndicatorSide = IndicatorSide,
                 DockEdge = DockEdge,
                 IndicatorThickness = IndicatorThickness,

@@ -259,7 +259,7 @@ namespace TrayDrop.Services
             var segments = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
             if (segments.Length == 0 || (segments.Length == 1 && segments[0].Equals("tray", StringComparison.OrdinalIgnoreCase)))
             {
-                return Resource.Directory(string.Empty, "TrayDrop 暂存文件");
+                return Resource.Directory(string.Empty, LocalizationService.T("TrayDrop 暂存文件"));
             }
 
             if (!segments[0].Equals("tray", StringComparison.OrdinalIgnoreCase))
@@ -325,7 +325,7 @@ namespace TrayDrop.Services
 
         private static string MakeUniqueName(string name, ISet<string> usedNames)
         {
-            var baseName = string.IsNullOrWhiteSpace(name) ? "未命名项目" : name;
+            var baseName = string.IsNullOrWhiteSpace(name) ? LocalizationService.T("未命名项目") : name;
             var candidate = baseName;
             var suffix = 2;
             while (!usedNames.Add(candidate))
@@ -340,12 +340,15 @@ namespace TrayDrop.Services
         {
             var entries = await GetDirectoryEntriesAsync(path, resource);
             var builder = new StringBuilder();
-            builder.Append("<!doctype html><meta charset=\"utf-8\"><title>TrayDrop</title>");
+            builder.Append("<!doctype html><html lang=\"")
+                .Append(WebUtility.HtmlEncode(LocalizationService.LanguageTag))
+                .Append("\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>TrayDrop</title>");
             builder.Append("<style>body{font:16px system-ui;margin:2rem;max-width:56rem}a{display:block;padding:.55rem 0;color:#1666c5;text-decoration:none}small{color:#666}</style>");
-            builder.Append("<h1>TrayDrop 暂存文件</h1><small>局域网只读访问</small>");
+            builder.Append("</head><body><h1>").Append(WebUtility.HtmlEncode(LocalizationService.T("TrayDrop 暂存文件")))
+                .Append("</h1><small>").Append(WebUtility.HtmlEncode(LocalizationService.T("局域网只读访问"))).Append("</small>");
             if (!string.IsNullOrEmpty(path))
             {
-                builder.Append("<a href=\"/tray/\">← 返回暂存列表</a>");
+                builder.Append("<a href=\"/tray/\">← ").Append(WebUtility.HtmlEncode(LocalizationService.T("返回暂存列表"))).Append("</a>");
             }
 
             foreach (var entry in entries)
@@ -356,6 +359,7 @@ namespace TrayDrop.Services
                     .Append("</a>");
             }
 
+            builder.Append("</body></html>");
             await SendTextAsync(stream, 200, "OK", builder.ToString(),
                 new Dictionary<string, string> { ["Content-Type"] = "text/html; charset=utf-8" }, cancellationToken);
         }

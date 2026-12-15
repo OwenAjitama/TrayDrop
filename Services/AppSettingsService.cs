@@ -24,11 +24,13 @@ namespace TrayDrop.Services
 
         public AppSettings Current { get; private set; }
 
-        public string HotkeyStatusMessage { get; private set; } = LocalizationService.T("快捷键已启用");
+        private string? _hotkeyStatusMessage;
+
+        public string HotkeyStatusMessage => _hotkeyStatusMessage ?? LocalizationService.T("快捷键已启用");
 
         public void ReportHotkeyStatus(string message)
         {
-            HotkeyStatusMessage = message;
+            _hotkeyStatusMessage = message;
         }
 
         public void Save(AppSettings settings)
@@ -117,6 +119,7 @@ namespace TrayDrop.Services
 
             return new AppSettings
             {
+                DisplayLanguage = LocalizationService.NormalizePreference(settings.DisplayLanguage),
                 IndicatorSide = side,
                 DockEdge = side,
                 // The indicator now has a fixed system-style thickness; ignore legacy custom values.

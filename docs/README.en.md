@@ -20,7 +20,7 @@ Requires Windows 10 version 1809 (build 17763) or later, including Windows 11. U
 
 Open the edge tray or press **Ctrl + Alt + T**. Drag in files and folders or paste items copied in File Explorer. Drag items into another window, copy a selection, or export a batch to a folder or ZIP. Removing a tray entry leaves the original file in place.
 
-Pin frequently used items, search or sort the list, and configure automatic cleanup for temporary entries. Customize the edge, panel size, shortcuts, and monitor behavior. The app supports English and Simplified Chinese, plus light and dark themes.
+Pin frequently used items, search or sort the list, and configure automatic cleanup for temporary entries. Customize the edge, panel size, shortcuts, and monitor behavior. TrayDrop supports light and dark themes. In **Settings → Appearance → Display language**, follow Windows or choose Simplified Chinese, Traditional Chinese, English, German, French, Spanish, Russian, Ukrainian, Korean, or Japanese. Restart TrayDrop to apply the change.
 
 Read-only LAN access via WebDAV is optional and disabled by default. It uses password authentication over HTTP and is intended for trusted local networks.
 

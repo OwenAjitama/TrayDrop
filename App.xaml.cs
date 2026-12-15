@@ -52,6 +52,8 @@ namespace TrayDrop
                 return;
             }
 
+            LocalizationService.Initialize(_settingsService.Current.DisplayLanguage);
+
             _lanWebDavService ??= new LanWebDavService(_settingsService);
 
             _trayIconService ??= new TrayIconService(

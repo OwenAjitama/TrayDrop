@@ -201,7 +201,7 @@ namespace TrayDrop.Views
         public EdgeTrayWindow(AppSettingsService settingsService)
         {
             InitializeComponent();
-            LocalizationService.Apply(SurfaceRoot);
+            SurfaceRoot.Language = LocalizationService.LanguageTag;
             Title = LocalizationService.T(Title);
             _traySurfaceVisual = ElementCompositionPreview.GetElementVisual(TraySurface);
             _trayContentVisual = ElementCompositionPreview.GetElementVisual(TrayContentRoot);
