@@ -126,6 +126,7 @@ namespace TrayDrop.Views
         private readonly CompositionPathGeometry _materialInnerOutline;
         private readonly CompositionPath _offscreenMaterialOutline;
         private EventHandler<object>? _morphFrameHandler;
+        private bool _hasMorphEntryRegion;
         private bool IsMorphing => _surfaceState is SurfaceState.Expanding or SurfaceState.Collapsing;
         private bool _isDarkTheme;
         private bool _isExpanded;
@@ -665,9 +666,19 @@ namespace TrayDrop.Views
             _morphExpandedBounds = GetExpandedBounds();
             _isExpanded = true;
             UpdateTrayMaterialVisibility();
-            SetWindowRgn(_windowHandle, 0, true);
-            MoveSurfaceBounds(_morphExpandedBounds);
             PrepareMorphSurface();
+            // Keep the native visible region at the floating handle's screen position
+            // while WinUI arranges the larger window and submits its first frame.
+            var clipOrigin = new PointInt32(_morphCollapsedBounds.X - _morphExpandedBounds.X,
+                _morphCollapsedBounds.Y - _morphExpandedBounds.Y);
+            _hasMorphEntryRegion = ApplyCollapsedWindowRegion(_windowHandle,
+                new SizeInt32(_morphCollapsedBounds.Width, _morphCollapsedBounds.Height),
+                2 * GetTargetDisplay().ToPixels(CollapsedHandleCornerRadius), clipOrigin);
+            if (!_hasMorphEntryRegion)
+            {
+                SetWindowRgn(_windowHandle, 0, true);
+            }
+            MoveSurfaceBounds(_morphExpandedBounds);
             StartPanelMorphAnimation(expanding: true, ExpandDurationMs, FinishExpandAnimation);
         }
 
@@ -689,6 +700,7 @@ namespace TrayDrop.Views
         private void PrepareMorphSurface()
         {
             ResizeGrips.Visibility = Visibility.Collapsed;
+            MinimizeTrayButton.IsHitTestVisible = false;
             ConfigureCollapsedHandleForMorph(_morphCollapsedBounds, _morphExpandedBounds);
             TraySurface.Visibility = Visibility.Visible;
             TraySurface.Opacity = 1;
@@ -747,6 +759,7 @@ namespace TrayDrop.Views
                 UpdateTrayOutline(Vector4.Lerp(compact, expanded, eased),
                     CollapsedHandleCornerRadius + (ExpandedCornerExtent - CollapsedHandleCornerRadius) * eased);
                 _trayContentVisual.Opacity = Math.Clamp((eased - 0.32f) / 0.59f, 0, 1);
+                MinimizeTrayButton.Opacity = _trayContentVisual.Opacity;
                 _collapsedHandleVisual.Opacity = 1 - Math.Clamp((eased - 0.10f) / 0.34f, 0, 1);
             }
 
@@ -754,9 +767,20 @@ namespace TrayDrop.Views
             // Start timing once the first frame can actually render. Layout and
             // the HWND resize are both asynchronous at the start of expansion.
             long? firstFrame = null;
+            var firstFrameDrawn = false;
             _morphFrameHandler = (_, _) =>
             {
                 firstFrame ??= System.Diagnostics.Stopwatch.GetTimestamp();
+                if (_hasMorphEntryRegion)
+                {
+                    if (firstFrameDrawn)
+                    {
+                        ClearMorphEntryRegion();
+                        firstFrame = System.Diagnostics.Stopwatch.GetTimestamp();
+                    }
+                    firstFrameDrawn = true;
+                    return;
+                }
                 var elapsed = System.Diagnostics.Stopwatch.GetElapsedTime(firstFrame.Value).TotalMilliseconds;
                 var progress = Math.Min(1, (float)(elapsed / durationMilliseconds));
                 DrawFrame(progress);
@@ -767,6 +791,15 @@ namespace TrayDrop.Views
                 }
             };
             CompositionTarget.Rendering += _morphFrameHandler;
+        }
+
+        private void ClearMorphEntryRegion()
+        {
+            if (_hasMorphEntryRegion)
+            {
+                _hasMorphEntryRegion = false;
+                SetWindowRgn(_windowHandle, 0, true);
+            }
         }
 
         private void CancelActiveMorphAnimation()
@@ -884,8 +917,19 @@ namespace TrayDrop.Views
             };
             MinimizeTrayButton.VerticalAlignment = top ? VerticalAlignment.Top : VerticalAlignment.Center;
             MinimizeTrayButton.Margin = new Thickness(9);
-            TrayContentRoot.Margin = new Thickness(side == "Left" ? 46 : 12, top ? 44 : 10,
-                side == "Right" ? 46 : 12, 14);
+            TrayContentRoot.Margin = new Thickness(12, top ? 44 : 10, 12, 14);
+        }
+
+        private void UpdateMinimizeTrayPosition(RectInt32 panel)
+        {
+            var display = GetTargetDisplay();
+            var side = _settings.IndicatorSide;
+            var handle = display.GetHandleBounds(side, _settings.IndicatorOffset);
+            var dipPerPixel = 96.0 / display.Dpi;
+            MinimizeTrayOffset.X = side == "Top"
+                ? (handle.X - panel.X + (handle.Width - panel.Width) / 2.0) * dipPerPixel : 0;
+            MinimizeTrayOffset.Y = side != "Top"
+                ? (handle.Y - panel.Y + (handle.Height - panel.Height) / 2.0) * dipPerPixel : 0;
         }
 
         private void UpdateCollapsedMaterialEdge()
@@ -950,6 +994,7 @@ namespace TrayDrop.Views
         {
             CancelActiveMorphAnimation();
             CancelBoundsAnimation();
+            _hasMorphEntryRegion = false;
             if (_isExternalDragActive)
             {
                 _isExternalDragActive = false;
@@ -988,10 +1033,14 @@ namespace TrayDrop.Views
             _surfaceState = _isSearchActive ? SurfaceState.SearchActive : SurfaceState.Expanded;
             _isExpanded = true;
             ResizeGrips.Visibility = Visibility.Visible;
+            MinimizeTrayButton.IsHitTestVisible = true;
+            var panel = GetExpandedBounds();
+            UpdateMinimizeTrayPosition(panel);
             if (applyBounds)
             {
-                _appWindow.MoveAndResize(GetExpandedBounds());
+                MoveSurfaceBounds(panel);
             }
+            ClearMorphEntryRegion();
             ResetExpandedContentVisualState();
             SurfaceRoot.Background = new SolidColorBrush(Colors.Transparent);
             SurfaceRoot.Opacity = 1;
@@ -1017,6 +1066,7 @@ namespace TrayDrop.Views
         private void ResetExpandedContentVisualState()
         {
             _trayContentVisual.Opacity = 1;
+            MinimizeTrayButton.Opacity = 1;
             _collapsedHandleVisual.Opacity = 1;
             SurfaceRoot.Opacity = 1;
         }
@@ -1107,28 +1157,31 @@ namespace TrayDrop.Views
         private void ApplyCollapsedWindowRegion() =>
             ApplyCollapsedWindowRegion(_windowHandle, _appWindow.Size, 2 * ToPhysicalPixels(CollapsedHandleCornerRadius));
 
-        internal static void ApplyCollapsedWindowRegion(nint windowHandle, SizeInt32 size, int cornerDiameter)
+        internal static bool ApplyCollapsedWindowRegion(nint windowHandle, SizeInt32 size, int cornerDiameter,
+            PointInt32 origin = default)
         {
             var width = Math.Max(1, size.Width);
             var height = Math.Max(1, size.Height);
             // The HWND region only handles input. Keep it just beyond the antialiased fill.
             const int pixelPadding = 1;
             var region = CreateRoundRectRgn(
-                -pixelPadding,
-                -pixelPadding,
-                width + pixelPadding,
-                height + pixelPadding,
+                origin.X - pixelPadding,
+                origin.Y - pixelPadding,
+                origin.X + width + pixelPadding,
+                origin.Y + height + pixelPadding,
                 cornerDiameter,
                 cornerDiameter);
             if (region == 0)
             {
-                return;
+                return false;
             }
 
-            if (SetWindowRgn(windowHandle, region, true) == 0)
+            if (SetWindowRgn(windowHandle, region, true) != 0)
             {
-                DeleteObject(region);
+                return true;
             }
+            DeleteObject(region);
+            return false;
         }
 
         private static void ApplyBorderlessFrameStyle(nint windowHandle)
@@ -1191,7 +1244,16 @@ namespace TrayDrop.Views
 
         private void MoveSurfaceBounds(RectInt32 bounds)
         {
+            var dpi = GetDpiForWindow(_windowHandle);
             MoveTransparentWindow(_windowHandle, _appWindow, bounds);
+            if (GetDpiForWindow(_windowHandle) != dpi && GetWindowRect(_windowHandle, out var actual) &&
+                (actual.Left != bounds.X || actual.Top != bounds.Y ||
+                 actual.Right - actual.Left != bounds.Width || actual.Bottom - actual.Top != bounds.Height))
+            {
+                // WinUI can apply the DPI-change suggestion during the move even
+                // though the requested bounds are already in destination pixels.
+                MoveTransparentWindow(_windowHandle, _appWindow, bounds);
+            }
         }
 
         internal static void MoveTransparentWindow(nint windowHandle, AppWindow appWindow, RectInt32 bounds)

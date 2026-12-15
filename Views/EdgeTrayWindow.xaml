@@ -304,7 +304,7 @@
                     <Grid Grid.Row="1">
                         <StackPanel
                             x:Name="EmptyStateContainer"
-                            Margin="16,0"
+                            Margin="29,0"
                             MaxWidth="280"
                             Spacing="12"
                             HorizontalAlignment="Stretch"
@@ -357,6 +357,7 @@
 
                         <Grid
                             x:Name="ItemsContainer"
+                            Margin="29,0"
                             Visibility="Collapsed">
 
                             <ListView
@@ -581,7 +582,7 @@
 
                         <Border
                             x:Name="PreviewPanel"
-                            Margin="4"
+                            Margin="29,4"
                             Padding="18"
                             CornerRadius="22"
                             Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
@@ -682,6 +683,9 @@
                 AutomationProperties.Name="{loc:Translate Text='收起到浮标'}"
                 ToolTipService.ToolTip="{loc:Translate Text='收起到浮标'}"
                 Click="OnMinimizeTrayClicked">
+                <Button.RenderTransform>
+                    <TranslateTransform x:Name="MinimizeTrayOffset" />
+                </Button.RenderTransform>
                 <FontIcon x:Name="MinimizeTrayIcon" FontFamily="Segoe Fluent Icons" FontSize="16" />
             </Button>
             <Grid x:Name="ResizeGrips" Visibility="Collapsed" />

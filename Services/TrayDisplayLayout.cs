@@ -33,8 +33,23 @@ namespace TrayDrop.Services
             var inset = 2 * ToPixels(EdgeInset);
             var maxWidth = Math.Max(ToPixels(260), WorkArea.Width - inset);
             var maxHeight = Math.Max(ToPixels(360), Math.Min(ToPixels(MaximumPanelHeight), WorkArea.Height - inset));
-            return Place(edge, offset, Fit(width, 260, maxWidth), Fit(height, 360, maxHeight));
+            width = Math.Min(Fit(width, 260, maxWidth), WorkArea.Width);
+            height = Math.Min(Fit(height, 360, maxHeight), WorkArea.Height);
+            var handle = GetHandleBounds(edge, offset);
+            var x = edge switch
+            {
+                "Left" => WorkArea.X,
+                "Top" => AlongEdge(handle.X, handle.Width, width, WorkArea.X, WorkArea.Width),
+                _ => WorkArea.X + WorkArea.Width - width
+            };
+            var y = edge == "Top" ? WorkArea.Y :
+                AlongEdge(handle.Y, handle.Height, height, WorkArea.Y, WorkArea.Height);
+            return new RectInt32(x, y, width, height);
         }
+
+        private static int AlongEdge(int handleStart, int handleLength, int panelLength, int start, int length) =>
+            Math.Clamp(handleStart + (int)Math.Round((handleLength - panelLength) / 2.0),
+                start, start + length - panelLength);
 
         private RectInt32 Place(string edge, double offset, int width, int height)
         {
@@ -51,9 +66,17 @@ namespace TrayDrop.Services
             return new RectInt32(x, y, width, height);
         }
 
-        public double OffsetAt(string edge, RectInt32 panel) => Math.Clamp(edge == "Top"
-            ? (panel.X - WorkArea.X) / Math.Max(1.0, WorkArea.Width - panel.Width)
-            : (panel.Y - WorkArea.Y) / Math.Max(1.0, WorkArea.Height - panel.Height), 0, 1);
+        public double OffsetAt(string edge, RectInt32 panel)
+        {
+            var firstHandle = GetHandleBounds(edge, 0);
+            var lastHandle = GetHandleBounds(edge, 1);
+            var offset = edge == "Top"
+                ? (panel.X - firstHandle.X + (panel.Width - firstHandle.Width) / 2.0) /
+                    Math.Max(1, lastHandle.X - firstHandle.X)
+                : (panel.Y - firstHandle.Y + (panel.Height - firstHandle.Height) / 2.0) /
+                    Math.Max(1, lastHandle.Y - firstHandle.Y);
+            return Math.Clamp(offset, 0, 1);
+        }
 
         public (string? Edge, int Distance) NearestDockEdge(PointInt32 point, int threshold)
         {

@@ -141,11 +141,17 @@ namespace TrayDrop.Views
             updated.PanelWidth = _expandedWidth = Math.Max(MinExpandedWidth, ToEffectivePixels(bounds.Width));
             updated.PanelHeight = _expandedHeight = Math.Max(MinExpandedHeight, ToEffectivePixels(bounds.Height));
             updated.PanelSizePreset = "Custom";
-            updated.IndicatorOffset = GetOffsetForDockTarget(updated.IndicatorSide, bounds);
+            var anchored = GetExpandedBounds();
+            var movedAlongEdge = updated.IndicatorSide == "Top" ? anchored.X != bounds.X : anchored.Y != bounds.Y;
+            if (movedAlongEdge)
+            {
+                updated.IndicatorOffset = GetOffsetForDockTarget(updated.IndicatorSide, bounds);
+            }
             _isApplyingResizeSettings = true;
             try
             {
                 _settingsService.Save(updated);
+                UpdateMinimizeTrayPosition(bounds);
             }
             finally
             {
