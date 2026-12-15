@@ -75,6 +75,8 @@ namespace TrayDrop.Services
             _edgeTrayWindow.ShowSurface();
         }
 
+        internal bool KeepsTrayOpen => _edgeTrayWindow?.KeepsTrayOpen == true;
+
         public void Expand()
         {
             _edgeTrayWindow?.Expand();

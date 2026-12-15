@@ -259,6 +259,10 @@ namespace TrayDrop.Views
                 RemoveWindowSubclass(_windowHandle, _subclassProc, ResizeSubclassId);
             };
 
+            SurfaceRoot.AddHandler(UIElement.KeyDownEvent,
+                new KeyEventHandler((_, _) => _isNavigatingWithKeyboard = true), handledEventsToo: true);
+            SurfaceRoot.AddHandler(UIElement.PointerPressedEvent,
+                new PointerEventHandler((_, _) => _isNavigatingWithKeyboard = false), handledEventsToo: true);
             SurfaceRoot.PointerEntered += (_, _) => SurfacePointerEntered?.Invoke(this, EventArgs.Empty);
             SurfaceRoot.PointerExited += (_, _) => SurfacePointerExited?.Invoke(this, EventArgs.Empty);
             SurfaceRoot.DragEnter += OnExternalDragEnter;
@@ -284,7 +288,7 @@ namespace TrayDrop.Views
             _dropConfirmationTimer.Tick += (_, _) =>
             {
                 _dropConfirmationTimer.Stop();
-                ShowNormalState();
+                if (OperationStatusText.Text == LocalizationService.T("已暂存到 TrayDrop")) ClearStatus();
             };
 
             _dragOutDistanceTimer = new DispatcherTimer
@@ -1766,38 +1770,23 @@ namespace TrayDrop.Views
         {
             DropStateTint.Opacity = 0;
             StateIconSurface.Opacity = 1;
+            if (_isShowingDropHint) ClearStatus();
             UpdateItemsView();
-        }
-
-        private void ShowUserMessage(string message, InfoBarSeverity severity)
-        {
-            OperationInfoBar.Message = LocalizationService.T(message);
-            OperationInfoBar.Severity = severity;
-            OperationInfoBar.IsOpen = true;
         }
 
         private void ShowDragOverState()
         {
-            EmptyStateContainer.Visibility = Visibility.Visible;
-            ItemsContainer.Visibility = Visibility.Collapsed;
-            StateTitle.Text = LocalizationService.T("松开放入 TrayDrop");
-            StateSubtitle.Text = LocalizationService.T("支持文件和文件夹");
-            StateLogoImage.Visibility = Visibility.Collapsed;
-            StateIcon.Visibility = Visibility.Visible;
-            StateIcon.Glyph = "\uE898";
-            DropStateTint.Opacity = 0.08;
-            StateIconSurface.Opacity = 1;
+            DropStateTint.Opacity = 0.04;
+            _isShowingDropHint = true;
+            SetStatus(LocalizationService.T("松开放入 TrayDrop"));
+            AddFilesButton.Visibility = Visibility.Collapsed;
         }
 
         private void ShowDropReceivedState()
         {
-            StateTitle.Text = LocalizationService.T("已暂存到 TrayDrop");
-            StateSubtitle.Text = string.Empty;
-            StateLogoImage.Visibility = Visibility.Collapsed;
-            StateIcon.Visibility = Visibility.Visible;
-            StateIcon.Glyph = "\uE73E";
-            DropStateTint.Opacity = 0.06;
-            StateIconSurface.Opacity = 0.92;
+            DropStateTint.Opacity = 0;
+            _isShowingDropHint = false;
+            SetStatus(LocalizationService.T("已暂存到 TrayDrop"));
             _dropConfirmationTimer.Stop();
             _dropConfirmationTimer.Start();
         }
@@ -1809,7 +1798,8 @@ namespace TrayDrop.Views
             var hasVisibleItems = _visibleTrayItems.Count > 0;
             var hasSearch = HasSearchQuery();
             var hasFilter = _filterMode != "All";
-            var hasSelection = _trayItems.Any(item => item.IsSelected);
+            AddFilesButton.Visibility = !hasItems && !hasSearch && !hasFilter && !_isShowingDropHint
+                ? Visibility.Visible : Visibility.Collapsed;
             var canReorder = _sortMode == "Custom" && !hasFilter && !hasSearch;
 
             _canUseInternalReorder = canReorder;
@@ -1822,22 +1812,8 @@ namespace TrayDrop.Views
             ItemsContainer.Visibility = hasVisibleItems ? Visibility.Visible : Visibility.Collapsed;
 
             FilterStatusChip.Visibility = hasFilter ? Visibility.Visible : Visibility.Collapsed;
-            SearchStatusChip.Visibility = hasSearch ? Visibility.Visible : Visibility.Collapsed;
-            StatusChipsPanel.Visibility = hasSelection || hasFilter || hasSearch
-                ? Visibility.Visible
-                : Visibility.Collapsed;
             UpdateSelectionStatus();
             UpdateFilterStatus();
-            UpdateSearchStatus();
-
-            if (!hasItems)
-            {
-                StateTitle.Text = LocalizationService.T("无内容");
-                StateSubtitle.Text = LocalizationService.T("将文件拖拽至此处以暂存至 TrayDrop");
-                StateLogoImage.Visibility = Visibility.Visible;
-                StateIcon.Visibility = Visibility.Collapsed;
-                return;
-            }
 
             if (!hasVisibleItems && hasSearch)
             {
@@ -1858,28 +1834,14 @@ namespace TrayDrop.Views
                 StateIcon.Glyph = "\uE71C";
                 return;
             }
-        }
 
-        private async void OnDeleteSelectedItemsClicked(object sender, RoutedEventArgs e)
-        {
-            var selectedItems = _trayItems.Where(item => item.IsSelected).ToList();
-            if (selectedItems.Count == 0)
+            if (!hasItems)
             {
-                ShowUserMessage("请先勾选要删除的项目", InfoBarSeverity.Warning);
-                return;
+                StateTitle.Text = LocalizationService.T("无内容");
+                StateSubtitle.Text = LocalizationService.T("将文件拖拽至此处以暂存至 TrayDrop");
+                StateLogoImage.Visibility = Visibility.Visible;
+                StateIcon.Visibility = Visibility.Collapsed;
             }
-
-            foreach (var item in selectedItems)
-            {
-                item.PropertyChanged -= OnTrayItemPropertyChanged;
-                _trayItems.Remove(item);
-            }
-
-            if (selectedItems.Any(item => item.Id == _previewItemId)) ClosePreview();
-            NormalizeCustomOrder();
-            UpdateItemsView();
-            await SaveTrayItemsAsync();
-            ShowUserMessage(LocalizationService.F("已从托盘删除 {0} 个项目", selectedItems.Count), InfoBarSeverity.Success);
         }
 
         private async void OnTogglePinClicked(object sender, RoutedEventArgs e)
@@ -2193,7 +2155,7 @@ namespace TrayDrop.Views
             }
 
             var candidates = draggedItem.IsSelected
-                ? _visibleTrayItems.Where(item => item.IsSelected).ToList()
+                ? VisibleFileRows().Where(item => item.IsSelected).ToList()
                 : new List<TrayItem> { draggedItem };
             if (candidates.Count == 0)
             {
@@ -2437,23 +2399,21 @@ namespace TrayDrop.Views
         private void UpdateSelectionStatus()
         {
             var selectedCount = _trayItems.Count(item => item.IsSelected);
-            var visibleSelectedCount = _visibleTrayItems.Count(item => item.IsSelected);
-            SelectionStatusText.Text = selectedCount > visibleSelectedCount &&
-                                       (_filterMode != "All" || HasSearchQuery())
+            var visibleSelectedCount = VisibleFileRows().Count(item => item.IsSelected);
+            SelectionStatusText.Text = selectedCount > visibleSelectedCount
                 ? LocalizationService.F("已选择 {0} 项，其中 {1} 项当前可见", selectedCount, visibleSelectedCount)
                 : LocalizationService.F("已选择 {0} 项", selectedCount);
             SelectionStatusChip.Visibility = selectedCount > 0 ? Visibility.Visible : Visibility.Collapsed;
 
             var hasFilter = _filterMode != "All";
-            var hasSearch = HasSearchQuery();
-            StatusChipsPanel.Visibility = selectedCount > 0 || hasFilter || hasSearch
+            StatusChipsPanel.Visibility = selectedCount > 0 || hasFilter
                 ? Visibility.Visible
                 : Visibility.Collapsed;
         }
 
         private void OnSelectAllClicked(object sender, RoutedEventArgs e)
         {
-            foreach (var item in _visibleTrayItems)
+            foreach (var item in VisibleFileRows())
             {
                 item.IsSelected = true;
             }
@@ -2578,7 +2538,6 @@ namespace TrayDrop.Views
 
             _isSearchActive = true;
             _surfaceState = SurfaceState.SearchActive;
-            NormalToolbar.Visibility = Visibility.Collapsed;
             SearchPanel.Visibility = Visibility.Visible;
             SearchStarted?.Invoke(this, EventArgs.Empty);
             SearchBox.Focus(FocusState.Programmatic);
@@ -2596,7 +2555,6 @@ namespace TrayDrop.Views
             {
                 _isSearchActive = false;
                 SearchPanel.Visibility = Visibility.Collapsed;
-                NormalToolbar.Visibility = Visibility.Visible;
                 _surfaceState = _isExpanded ? SurfaceState.Expanded : SurfaceState.Collapsed;
                 SearchEnded?.Invoke(this, EventArgs.Empty);
             }
@@ -2606,7 +2564,7 @@ namespace TrayDrop.Views
 
         private void OnCloseSearchClicked(object sender, RoutedEventArgs e)
         {
-            CloseSearchMode(clearQuery: false);
+            CloseSearchMode(clearQuery: true);
             SearchButton.Focus(FocusState.Programmatic);
         }
 
@@ -2633,22 +2591,9 @@ namespace TrayDrop.Views
             }
         }
 
-        private void OnSearchBoxLostFocus(object sender, RoutedEventArgs e)
-        {
-            // Search stays active until Escape or the close button so results can be reviewed.
-        }
-
         private void UpdateFilterStatus()
         {
             FilterStatusText.Text = LocalizationService.F("当前筛选：{0}", GetFilterDisplayName(_filterMode));
-        }
-
-        private void UpdateSearchStatus()
-        {
-            if (HasSearchQuery())
-            {
-                SearchStatusText.Text = LocalizationService.F("搜索：\"{0}\"", _searchQuery);
-            }
         }
 
         private void RefreshVisibleItems()
@@ -2890,169 +2835,6 @@ namespace TrayDrop.Views
             catch
             {
                 ShowUserMessage("无法复制托盘内容", InfoBarSeverity.Error);
-            }
-        }
-
-        private async void OnExportZipClicked(object sender, RoutedEventArgs e)
-        {
-            var picker = new FileSavePicker
-            {
-                SuggestedFileName = $"TrayDrop-{DateTime.Now:yyyyMMdd-HHmmss}"
-            };
-            picker.FileTypeChoices.Add(LocalizationService.T("ZIP 压缩包"), new List<string> { ".zip" });
-            InitializeWithWindow.Initialize(picker, _windowHandle);
-            var targetFile = await picker.PickSaveFileAsync();
-            if (targetFile is null)
-            {
-                return;
-            }
-
-            try
-            {
-                using var output = new FileStream(targetFile.Path, FileMode.Create, FileAccess.Write, FileShare.None);
-                using var archive = new ZipArchive(output, ZipArchiveMode.Create);
-                var usedRootNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                foreach (var item in _trayItems.Where(SourceExists))
-                {
-                    var rootName = GetUniqueExportName(
-                        Path.GetFileName(item.SourcePath.TrimEnd(Path.DirectorySeparatorChar)),
-                        usedRootNames);
-                    AddPathToArchive(archive, item.SourcePath, rootName, targetFile.Path);
-                }
-
-                ShowUserMessage("ZIP 压缩包已创建", InfoBarSeverity.Success);
-            }
-            catch
-            {
-                ShowUserMessage("创建 ZIP 压缩包失败", InfoBarSeverity.Error);
-            }
-        }
-
-        private async void OnExportFolderClicked(object sender, RoutedEventArgs e)
-        {
-            var picker = new FolderPicker();
-            picker.FileTypeFilter.Add("*");
-            InitializeWithWindow.Initialize(picker, _windowHandle);
-            var parentFolder = await picker.PickSingleFolderAsync();
-            if (parentFolder is null)
-            {
-                return;
-            }
-
-            try
-            {
-                var destination = GetUniqueDirectoryPath(
-                    parentFolder.Path,
-                LocalizationService.F("TrayDrop 导出 {0}", DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture)));
-                Directory.CreateDirectory(destination);
-                var usedRootNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                foreach (var item in _trayItems.Where(SourceExists))
-                {
-                    var rootName = GetUniqueExportName(
-                        Path.GetFileName(item.SourcePath.TrimEnd(Path.DirectorySeparatorChar)),
-                        usedRootNames);
-                    CopyPathToDirectory(item.SourcePath, Path.Combine(destination, rootName), destination);
-                }
-
-            ShowUserMessage(LocalizationService.F("已导出到 {0}", destination), InfoBarSeverity.Success);
-            }
-            catch
-            {
-                ShowUserMessage("导出到文件夹失败", InfoBarSeverity.Error);
-            }
-        }
-
-        private static string GetUniqueExportName(string requestedName, ISet<string> usedNames)
-        {
-            var name = string.IsNullOrWhiteSpace(requestedName) ? LocalizationService.T("项目") : requestedName;
-            var candidate = name;
-            var suffix = 2;
-            while (!usedNames.Add(candidate))
-            {
-                var extension = Path.GetExtension(name);
-                var stem = Path.GetFileNameWithoutExtension(name);
-                candidate = $"{stem} ({suffix++}){extension}";
-            }
-
-            return candidate;
-        }
-
-        private static string GetUniqueDirectoryPath(string parent, string name)
-        {
-            var candidate = Path.Combine(parent, name);
-            var suffix = 2;
-            while (Directory.Exists(candidate) || File.Exists(candidate))
-            {
-                candidate = Path.Combine(parent, $"{name} ({suffix++})");
-            }
-
-            return candidate;
-        }
-
-        private static void AddPathToArchive(
-            ZipArchive archive,
-            string sourcePath,
-            string entryName,
-            string excludedPath)
-        {
-            if (File.Exists(sourcePath))
-            {
-                if (!string.Equals(sourcePath, excludedPath, StringComparison.OrdinalIgnoreCase))
-                {
-                    archive.CreateEntryFromFile(sourcePath, entryName, CompressionLevel.Optimal);
-                }
-                return;
-            }
-
-            archive.CreateEntry(entryName.TrimEnd('/') + "/");
-            foreach (var file in Directory.EnumerateFiles(sourcePath))
-            {
-                AddPathToArchive(
-                    archive,
-                    file,
-                    entryName + "/" + Path.GetFileName(file),
-                    excludedPath);
-            }
-
-            foreach (var directory in Directory.EnumerateDirectories(sourcePath))
-            {
-                if ((File.GetAttributes(directory) & System.IO.FileAttributes.ReparsePoint) != 0)
-                {
-                    continue;
-                }
-                AddPathToArchive(
-                    archive,
-                    directory,
-                    entryName + "/" + Path.GetFileName(directory),
-                    excludedPath);
-            }
-        }
-
-        private static void CopyPathToDirectory(string sourcePath, string destinationPath, string exportRoot)
-        {
-            if (File.Exists(sourcePath))
-            {
-                File.Copy(sourcePath, destinationPath, overwrite: false);
-                return;
-            }
-
-            Directory.CreateDirectory(destinationPath);
-            foreach (var file in Directory.EnumerateFiles(sourcePath))
-            {
-                File.Copy(file, Path.Combine(destinationPath, Path.GetFileName(file)), overwrite: false);
-            }
-
-            foreach (var directory in Directory.EnumerateDirectories(sourcePath))
-            {
-                if (string.Equals(directory, exportRoot, StringComparison.OrdinalIgnoreCase) ||
-                    (File.GetAttributes(directory) & System.IO.FileAttributes.ReparsePoint) != 0)
-                {
-                    continue;
-                }
-                CopyPathToDirectory(
-                    directory,
-                    Path.Combine(destinationPath, Path.GetFileName(directory)),
-                    exportRoot);
             }
         }
 

@@ -235,6 +235,12 @@ namespace TrayDrop
         {
             _collapseTimer.Stop();
 
+            if (!_isPointerOverSurface && _edgeIndicatorService?.KeepsTrayOpen == true)
+            {
+                ScheduleCollapse();
+                return;
+            }
+
             if (!_isPointerOverSurface && !_isTrayFlyoutOpen && !_isExternalDragActive &&
                 !_isInternalReorderActive && !_isDraggingItemsOut && !_isDockDragActive &&
                 !_isSearchActive)

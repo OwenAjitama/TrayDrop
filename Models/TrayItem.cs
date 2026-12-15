@@ -98,8 +98,6 @@ namespace TrayDrop.Models
 
         public double SelectionOverlayOpacity => IsSelected ? 0.10 : 0.0;
 
-        public string AddedAtText => AddedAt.ToLocalTime().ToString("yyyy/M/d HH:mm");
-
         public bool CanMoveUp
         {
             get => _canMoveUp;

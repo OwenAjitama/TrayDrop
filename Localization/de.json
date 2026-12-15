@@ -205,5 +205,15 @@
   "应用局域网设置": "LAN-Einstellungen anwenden",
   "正在端口 {0} 监听。": "Aktiv auf Port {0}.",
   "服务未监听。请检查端口，或应用另一个端口。": "Der Dienst ist inaktiv. Prüfen Sie den Port oder wählen Sie einen anderen.",
-  "局域网访问已关闭。": "Der LAN-Zugriff ist deaktiviert."
+  "局域网访问已关闭。": "Der LAN-Zugriff ist deaktiviert.",
+  "添加文件…": "Dateien hinzufügen…",
+  "从托盘移除所选项目（{0}）": "Auswahl aus Ablage entfernen ({0})",
+  "导出为 ZIP（{0} 项）": "Als ZIP exportieren ({0})",
+  "导出到文件夹（{0} 项）": "In Ordner exportieren ({0})",
+  "已从托盘移除 {0} 项": "Aus Ablage entfernt: {0}",
+  "撤销移除": "Entfernen rückgängig",
+  "已恢复 {0} 项": "Wiederhergestellt: {0}",
+  "正在导出…": "Export läuft…",
+  "没有可导出的项目": "Keine verfügbaren Elemente zum Exportieren",
+  "已导出 {0} 项，跳过 {1} 项不可用的文件。": "Exportiert: {0}. Nicht verfügbar und übersprungen: {1}."
 }

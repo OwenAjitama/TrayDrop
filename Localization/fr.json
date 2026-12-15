@@ -205,5 +205,15 @@
   "应用局域网设置": "Appliquer les paramètres réseau",
   "正在端口 {0} 监听。": "À l’écoute sur le port {0}.",
   "服务未监听。请检查端口，或应用另一个端口。": "Le service est inactif. Vérifiez le port ou choisissez-en un autre.",
-  "局域网访问已关闭。": "L’accès réseau local est désactivé."
+  "局域网访问已关闭。": "L’accès réseau local est désactivé.",
+  "添加文件…": "Ajouter des fichiers…",
+  "从托盘移除所选项目（{0}）": "Retirer la sélection du panneau ({0})",
+  "导出为 ZIP（{0} 项）": "Exporter au format ZIP ({0})",
+  "导出到文件夹（{0} 项）": "Exporter vers un dossier ({0})",
+  "已从托盘移除 {0} 项": "Éléments retirés du panneau : {0}",
+  "撤销移除": "Annuler le retrait",
+  "已恢复 {0} 项": "Éléments restaurés : {0}",
+  "正在导出…": "Exportation en cours…",
+  "没有可导出的项目": "Aucun élément disponible à exporter",
+  "已导出 {0} 项，跳过 {1} 项不可用的文件。": "Éléments exportés : {0}. Éléments indisponibles ignorés : {1}."
 }

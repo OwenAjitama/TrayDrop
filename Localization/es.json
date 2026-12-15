@@ -205,5 +205,15 @@
   "应用局域网设置": "Aplicar ajustes de red local",
   "正在端口 {0} 监听。": "En escucha en el puerto {0}.",
   "服务未监听。请检查端口，或应用另一个端口。": "El servicio no está activo. Comprueba el puerto o elige otro.",
-  "局域网访问已关闭。": "El acceso desde la red local está desactivado."
+  "局域网访问已关闭。": "El acceso desde la red local está desactivado.",
+  "添加文件…": "Añadir archivos…",
+  "从托盘移除所选项目（{0}）": "Quitar la selección de la bandeja ({0})",
+  "导出为 ZIP（{0} 项）": "Exportar como ZIP ({0})",
+  "导出到文件夹（{0} 项）": "Exportar a una carpeta ({0})",
+  "已从托盘移除 {0} 项": "Elementos retirados de la bandeja: {0}",
+  "撤销移除": "Deshacer eliminación",
+  "已恢复 {0} 项": "Elementos restaurados: {0}",
+  "正在导出…": "Exportando…",
+  "没有可导出的项目": "No hay elementos disponibles para exportar",
+  "已导出 {0} 项，跳过 {1} 项不可用的文件。": "Elementos exportados: {0}. No disponibles omitidos: {1}."
 }

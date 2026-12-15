@@ -100,18 +100,9 @@
                     Opacity="0"
                     IsHitTestVisible="False" />
 
-                <InfoBar
-                    x:Name="OperationInfoBar"
-                    Grid.RowSpan="3"
-                    Margin="0,74,0,0"
-                    HorizontalAlignment="Stretch"
-                    VerticalAlignment="Top"
-                    IsClosable="True"
-                    IsOpen="False"
-                    Canvas.ZIndex="50" />
-
-                <Grid RowSpacing="10">
+                <Grid>
                     <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
@@ -139,6 +130,7 @@
                     <Grid
                         x:Name="NormalToolbar"
                         Grid.Row="1"
+                        Margin="0,10,0,0"
                         ColumnSpacing="4">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
@@ -206,14 +198,15 @@
                             <Button.Flyout>
                                 <MenuFlyout
                                     Placement="Bottom"
+                                    Opening="OnBatchMenuOpening"
                                     Opened="OnTrayFlyoutOpened"
                                     Closed="OnTrayFlyoutClosed">
-                                    <MenuFlyoutItem Text="{loc:Translate Text='删除所选项目'}" Click="OnDeleteSelectedItemsClicked" />
+                                    <MenuFlyoutItem x:Name="RemoveSelectedCommand" Click="OnDeleteSelectedItemsClicked" />
                                     <MenuFlyoutSeparator />
                                     <MenuFlyoutItem Text="{loc:Translate Text='复制托盘全部内容'}" Click="OnCopyAllClicked" />
                                     <MenuFlyoutSeparator />
-                                    <MenuFlyoutItem Text="{loc:Translate Text='导出为 ZIP 压缩包'}" Click="OnExportZipClicked" />
-                                    <MenuFlyoutItem Text="{loc:Translate Text='导出到文件夹'}" Click="OnExportFolderClicked" />
+                                    <MenuFlyoutItem x:Name="ExportZipCommand" Click="OnExportZipClicked" />
+                                    <MenuFlyoutItem x:Name="ExportFolderCommand" Click="OnExportFolderClicked" />
                                 </MenuFlyout>
                             </Button.Flyout>
                             <FontIcon FontSize="16" Glyph="&#xE712;" />
@@ -231,7 +224,8 @@
 
                     <Grid
                         x:Name="SearchPanel"
-                        Grid.Row="1"
+                        Grid.Row="2"
+                        Margin="0,8,0,0"
                         ColumnSpacing="4"
                         Visibility="Collapsed">
                         <Grid.ColumnDefinitions>
@@ -244,8 +238,7 @@
                             PlaceholderText="{loc:Translate Text='搜索 TrayDrop 中的文件'}"
                             QueryIcon="Find"
                             TextChanged="OnSearchTextChanged"
-                            KeyDown="OnSearchBoxKeyDown"
-                            LostFocus="OnSearchBoxLostFocus" />
+                            KeyDown="OnSearchBoxKeyDown" />
                         <Button
                             Grid.Column="1"
                             Style="{StaticResource TrayIconButtonStyle}"
@@ -303,26 +296,6 @@
                             </Grid>
                         </Border>
 
-                        <Border
-                            x:Name="SearchStatusChip"
-                            Padding="10,8"
-                            CornerRadius="8"
-                            Background="{ThemeResource SubtleFillColorSecondaryBrush}"
-                            Visibility="Collapsed">
-                            <Grid ColumnSpacing="8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock x:Name="SearchStatusText" TextWrapping="Wrap" FontSize="13" VerticalAlignment="Center" />
-                                <Button
-                                    Grid.Column="1"
-                                    Content="{loc:Translate Text='清除搜索'}"
-                                    Padding="8,2"
-                                    FontSize="12"
-                                    Click="OnClearSearchClicked" />
-                            </Grid>
-                        </Border>
                     </StackPanel>
 
                     <Grid Grid.Row="1">
@@ -375,6 +348,8 @@
                                     TextWrapping="Wrap"
                                     MaxLines="3" />
                             </StackPanel>
+                            <Button x:Name="AddFilesButton" HorizontalAlignment="Center" MinHeight="36"
+                                Content="{loc:Translate Text='添加文件…'}" Click="OnAddFilesClicked" />
                         </StackPanel>
 
                         <Grid
@@ -552,18 +527,12 @@
                                                             MaxLines="2"
                                                             TextTrimming="CharacterEllipsis"
                                                             TextWrapping="Wrap" />
-                                                        <StackPanel Orientation="Horizontal" Spacing="4">
-                                                            <FontIcon
-                                                                FontSize="11"
-                                                                Glyph="&#xE718;"
-                                                                Visibility="{Binding IsPinned, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                                                Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-                                                            <TextBlock
-                                                                Text="{Binding AddedAtText}"
-                                                                FontSize="11"
-                                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                                TextTrimming="CharacterEllipsis" />
-                                                        </StackPanel>
+                                                        <FontIcon
+                                                            FontSize="12"
+                                                            Glyph="&#xE718;"
+                                                            HorizontalAlignment="Left"
+                                                            Visibility="{Binding IsPinned, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
                                                         <TextBlock
                                                             Text="{Binding MissingStatusText}"
                                                             FontSize="11"
@@ -597,7 +566,7 @@
                                                     HorizontalAlignment="Center"
                                                     IsChecked="{Binding IsSelected, Mode=TwoWay}"
                                                     VerticalAlignment="Center"
-                                                    AutomationProperties.Name="{loc:Translate Text='选择项目'}" />
+                                                    AutomationProperties.Name="{Binding DisplayName}" />
                                             </Grid>
                                         </Border>
                                         </Grid>
@@ -682,13 +651,26 @@
                     </Grid>
                 </Grid>
 
-                <TextBlock
-                    Grid.Row="2"
-                    Text="{loc:Translate Text='TrayDrop 暂寄'}"
-                    FontSize="12"
-                    FontWeight="SemiBold"
-                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-                    HorizontalAlignment="Center" />
+                <StackPanel Grid.Row="2" Spacing="4">
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="OperationStatusText" Visibility="Collapsed" VerticalAlignment="Center"
+                            FontSize="13" TextTrimming="CharacterEllipsis"
+                            AutomationProperties.LiveSetting="Polite"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <HyperlinkButton x:Name="ExportLocationButton" Grid.Column="1" Visibility="Collapsed"
+                            AutomationProperties.Name="{loc:Translate Text='打开所在位置'}"
+                            Content="{loc:Translate Text='打开'}" Click="OnOpenExportLocationClicked" />
+                    </Grid>
+                    <InfoBar x:Name="OperationInfoBar" IsClosable="True" IsOpen="False">
+                        <InfoBar.ActionButton>
+                            <Button x:Name="OperationActionButton" Click="OnOperationActionClicked" Visibility="Collapsed" />
+                        </InfoBar.ActionButton>
+                    </InfoBar>
+                </StackPanel>
 
                 <Border
                     x:Name="TopResizeZone"
