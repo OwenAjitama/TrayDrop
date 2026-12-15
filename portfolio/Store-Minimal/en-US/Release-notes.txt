@@ -1,0 +1,5 @@
+• Pin frequently used files and folders to keep them at the top of the tray and out of automatic cleanup.
+• Search by name, select multiple items, and copy or export them together.
+• Turn on clipboard monitoring to add files as you copy them, or use a custom shortcut to add selected files.
+• Set the tray to follow the pointer across displays and adjust its size and position.
+• Browse and download files from other devices on your local network using a browser or WebDAV. This read-only option is off by default.

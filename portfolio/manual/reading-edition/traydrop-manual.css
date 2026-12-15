@@ -1,0 +1,29 @@
+/* Apply the traydrop-manual class to the element that contains the rendered Markdown. */
+.traydrop-manual {
+  --manual-text: #183440;
+  --manual-secondary: #425967;
+  --manual-accent: #1c616f;
+  max-width: 52rem;
+  margin-inline: auto;
+  color: var(--manual-text);
+  font-family: "OPPO Sans 4.0", "Microsoft YaHei", sans-serif;
+  font-size: 1rem;
+  line-height: 1.68;
+}
+.traydrop-manual h1,
+.traydrop-manual h2,
+.traydrop-manual h3,
+.traydrop-manual h4 {
+  line-height: 1.3;
+  margin-block: 1.5em .55em;
+}
+.traydrop-manual p, .traydrop-manual ol, .traydrop-manual ul { margin-block: 0 .95em; }
+.traydrop-manual li + li { margin-block-start: .45em; }
+.traydrop-manual img { display: block; max-inline-size: 100%; block-size: auto; }
+.traydrop-manual table { inline-size: 100%; border-collapse: collapse; margin-block: .5em 1.35em; }
+.traydrop-manual th, .traydrop-manual td { padding: .65em .85em; border-bottom: 1px solid #d5e2e7; vertical-align: top; text-align: start; }
+.traydrop-manual th { background: #e0eff0; }
+.traydrop-manual td br { display: block; content: ""; margin-block: .24em; }
+.traydrop-manual a { color: var(--manual-accent); text-underline-offset: .16em; }
+.traydrop-manual code, .traydrop-manual pre { font-family: inherit; }
+.traydrop-manual pre { padding: .8em 1em; background: #edf5f7; overflow-x: auto; }
