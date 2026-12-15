@@ -226,5 +226,7 @@
   "恢复托盘位置和尺寸": "Reset tray position and size",
   "恢复默认材质": "Reset material",
   "剪贴板": "Clipboard",
-  "收起到浮标": "Minimize to edge handle"
+  "收起到浮标": "Minimize to edge handle",
+  "在所有屏幕上同时显示托盘": "Show the tray on all displays",
+  "固定在停靠的屏幕": "Stay on the docked display"
 }

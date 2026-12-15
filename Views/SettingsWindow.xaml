@@ -133,10 +133,16 @@
                                     <TextBlock Text="{loc:Translate Text='位置偏移'}" />
                                     <Slider x:Name="OffsetSlider" AutomationProperties.Name="{loc:Translate Text='位置偏移'}" Minimum="0" Maximum="1" StepFrequency="0.01" ValueChanged="OnSettingChanged" />
                                 </StackPanel>
+                                <CheckBox
+                                    x:Name="ShowTrayOnAllDisplaysCheckBox"
+                                    Checked="OnShowTrayOnAllDisplaysChanged"
+                                    Unchecked="OnShowTrayOnAllDisplaysChanged">
+                                    <TextBlock Text="{loc:Translate Text='在所有屏幕上同时显示托盘'}" TextWrapping="Wrap" />
+                                </CheckBox>
                                 <StackPanel Spacing="6">
                                     <TextBlock Text="{loc:Translate Text='显示位置策略'}" />
                                     <ComboBox x:Name="DisplayStrategyComboBox" AutomationProperties.Name="{loc:Translate Text='显示位置策略'}" SelectionChanged="OnSettingChanged">
-                                        <ComboBoxItem Content="{loc:Translate Text='主显示器'}" Tag="Primary" />
+                                        <ComboBoxItem Content="{loc:Translate Text='固定在停靠的屏幕'}" Tag="Primary" />
                                         <ComboBoxItem Content="{loc:Translate Text='鼠标所在显示器'}" Tag="Pointer" />
                                     </ComboBox>
                                 </StackPanel>

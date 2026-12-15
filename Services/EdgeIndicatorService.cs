@@ -1,4 +1,10 @@
+using Microsoft.UI.Windowing;
+using Microsoft.UI.Xaml;
 using System;
+using System.Threading;
+using System.Collections.Generic;
+using System.Linq;
+using Windows.ApplicationModel.DataTransfer;
 using TrayDrop.Views;
 
 namespace TrayDrop.Services
@@ -7,6 +13,10 @@ namespace TrayDrop.Services
     {
         private readonly AppSettingsService _settingsService;
         private EdgeTrayWindow? _edgeTrayWindow;
+        private DisplayAreaWatcher? _displayWatcher;
+        private int _displayRefreshQueued;
+        private bool _indicatorRefreshQueued;
+        private readonly Dictionary<string, EdgeIndicatorWindow> _indicators = new(StringComparer.OrdinalIgnoreCase);
         private bool _disposed;
 
         public EdgeIndicatorService(AppSettingsService settingsService)
@@ -73,9 +83,140 @@ namespace TrayDrop.Services
                     SearchEnded?.Invoke(this, EventArgs.Empty);
                 _edgeTrayWindow.SettingsRequested += (_, _) =>
                     SettingsRequested?.Invoke(this, EventArgs.Empty);
+                _edgeTrayWindow.DisplayPlacementChanged += OnDisplayPlacementChanged;
+                _settingsService.SettingsChanged += OnTraySettingsChanged;
+                _displayWatcher = DisplayArea.CreateWatcher();
+                _displayWatcher.Added += (_, _) => QueueDisplayRefresh();
+                _displayWatcher.Removed += (_, _) => QueueDisplayRefresh();
+                _displayWatcher.Updated += (_, _) => QueueDisplayRefresh();
+                _displayWatcher.Start();
             }
 
             _edgeTrayWindow.ShowSurface();
+            QueueIndicatorRefresh();
+        }
+
+        private void QueueDisplayRefresh()
+        {
+            if (_edgeTrayWindow is not { } window || Interlocked.Exchange(ref _displayRefreshQueued, 1) != 0)
+            {
+                return;
+            }
+
+            if (!window.DispatcherQueue.TryEnqueue(() =>
+            {
+                Interlocked.Exchange(ref _displayRefreshQueued, 0);
+                if (!_disposed)
+                {
+                    window.UpdateDisplays(TrayDisplayLayout.Read());
+                    QueueIndicatorRefresh();
+                }
+            }))
+            {
+                Interlocked.Exchange(ref _displayRefreshQueued, 0);
+            }
+        }
+
+        private void OnDisplayPlacementChanged(object? sender, EventArgs e) => QueueIndicatorRefresh();
+
+        private void OnTraySettingsChanged(object? sender, Models.AppSettings settings) => QueueIndicatorRefresh();
+
+        private void QueueIndicatorRefresh()
+        {
+            if (_disposed || _indicatorRefreshQueued || _edgeTrayWindow is not { } panel)
+            {
+                return;
+            }
+
+            _indicatorRefreshQueued = panel.DispatcherQueue.TryEnqueue(() =>
+            {
+                _indicatorRefreshQueued = false;
+                if (!_disposed)
+                {
+                    RefreshIndicators(panel);
+                }
+            });
+        }
+
+        private void RefreshIndicators(EdgeTrayWindow panel)
+        {
+            var settings = _settingsService.Current;
+            if (!settings.ShowTrayOnAllDisplays)
+            {
+                CloseIndicators();
+                return;
+            }
+
+            var displays = panel.Displays;
+            var displayIds = displays.Select(display => display.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            foreach (var id in _indicators.Keys.Where(id => !displayIds.Contains(id)).ToArray())
+            {
+                var indicator = _indicators[id];
+                _indicators.Remove(id);
+                indicator.Close();
+            }
+
+            foreach (var display in displays)
+            {
+                var show = !panel.IsSurfaceHidden && !StringComparer.OrdinalIgnoreCase.Equals(display.Id, panel.ActiveDisplayId);
+                if (!_indicators.TryGetValue(display.Id, out var indicator))
+                {
+                    if (!show)
+                    {
+                        continue;
+                    }
+
+                    indicator = new EdgeIndicatorWindow(() => panel.CanAcceptExternalFiles);
+                    var id = display.Id;
+                    indicator.OpenRequested += duringDrag => QueueOpenIndicator(panel, id, duringDrag);
+                    indicator.FileDropped += async (_, e) =>
+                    {
+                        var deferral = e.GetDeferral();
+                        e.Handled = true;
+                        try
+                        {
+                            if (_disposed)
+                            {
+                                e.AcceptedOperation = DataPackageOperation.None;
+                            }
+                            else
+                            {
+                                await panel.DropFromIndicatorAsync(id, e);
+                            }
+                        }
+                        finally
+                        {
+                            deferral.Complete();
+                        }
+                    };
+                    _indicators.Add(id, indicator);
+                }
+
+                indicator.Update(display, settings, show);
+            }
+        }
+
+        private void QueueOpenIndicator(EdgeTrayWindow panel, string id, bool duringDrag)
+        {
+            // Leave the indicator's input callback before the shared panel replaces it.
+            panel.DispatcherQueue.TryEnqueue(() =>
+            {
+                if (!_disposed && _indicators.TryGetValue(id, out var indicator) &&
+                    indicator.IsShown && indicator.IsPointerWithinHandle)
+                {
+                    panel.OpenFromIndicator(id, duringDrag);
+                }
+            });
+        }
+
+        private void CloseIndicators()
+        {
+            var indicators = _indicators.Values.ToArray();
+            _indicators.Clear();
+            foreach (var indicator in indicators)
+            {
+                indicator.Close();
+            }
         }
 
         internal bool IsOpenForAutoCollapse => _edgeTrayWindow?.IsOpenForAutoCollapse == true;
@@ -84,7 +225,14 @@ namespace TrayDrop.Services
 
         public void Expand()
         {
-            _edgeTrayWindow?.Expand();
+            if (_edgeTrayWindow is { } panel)
+            {
+                if (panel.IsSurfaceHidden)
+                {
+                    panel.ShowSurface();
+                }
+                panel.Expand();
+            }
         }
 
         internal void ExpandOnHover()
@@ -114,9 +262,16 @@ namespace TrayDrop.Services
                 return;
             }
 
+            _disposed = true;
+            if (_displayWatcher is { Status: DisplayAreaWatcherStatus.Started or DisplayAreaWatcherStatus.EnumerationCompleted } watcher)
+            {
+                watcher.Stop();
+            }
+            _displayWatcher = null;
+            _settingsService.SettingsChanged -= OnTraySettingsChanged;
+            CloseIndicators();
             _edgeTrayWindow?.Close();
             _edgeTrayWindow = null;
-            _disposed = true;
         }
     }
 }

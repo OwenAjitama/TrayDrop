@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="TrayDrop.Views.EdgeIndicatorWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid x:Name="Root" Background="Transparent" UseLayoutRounding="True" AllowDrop="True">
+        <Grid x:Name="BackdropClip" IsHitTestVisible="False">
+            <SystemBackdropElement x:Name="Backdrop" />
+        </Grid>
+        <Grid x:Name="Pill" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Rectangle x:Name="SolidFill" RadiusX="12" RadiusY="12" />
+            <Canvas IsHitTestVisible="False">
+                <Path x:Name="Rim" />
+            </Canvas>
+            <FontIcon x:Name="Glyph" FontFamily="Segoe Fluent Icons" FontSize="20" />
+        </Grid>
+    </Grid>
+</Window>

@@ -92,6 +92,8 @@ namespace TrayDrop.Views
             OffsetSlider.Value = settings.IndicatorOffset;
             SelectPanelSizePreset(settings.PanelSizePreset);
             SelectDisplayStrategy(settings.DisplayStrategy);
+            ShowTrayOnAllDisplaysCheckBox.IsChecked = settings.ShowTrayOnAllDisplays;
+            DisplayStrategyComboBox.IsEnabled = !settings.ShowTrayOnAllDisplays;
             AutoCollapseToggle.IsOn = settings.AutoCollapseEnabled;
             AutoCollapseDelayBox.Value = settings.AutoCollapseDelaySeconds;
             UpdateAutoCollapseUi();
@@ -220,6 +222,7 @@ namespace TrayDrop.Views
             var updated = _settingsService.Current.Clone();
             updated.IndicatorSide = defaults.IndicatorSide;
             updated.DockEdge = defaults.IndicatorSide;
+            updated.DockedDisplayId = defaults.DockedDisplayId;
             updated.IndicatorOffset = defaults.IndicatorOffset;
             updated.PanelWidth = defaults.PanelWidth;
             updated.PanelHeight = defaults.PanelHeight;
@@ -260,6 +263,19 @@ namespace TrayDrop.Views
             updated.PanelHeight = panelSize.Height;
             updated.PanelSizePreset = panelSizePreset;
             updated.DisplayStrategy = GetSelectedDisplayStrategy();
+            _settingsService.Save(updated);
+        }
+
+        private void OnShowTrayOnAllDisplaysChanged(object sender, RoutedEventArgs e)
+        {
+            if (!_isInitialized || _isLoading)
+            {
+                return;
+            }
+
+            var updated = _settingsService.Current.Clone();
+            updated.ShowTrayOnAllDisplays = ShowTrayOnAllDisplaysCheckBox.IsChecked == true;
+            DisplayStrategyComboBox.IsEnabled = !updated.ShowTrayOnAllDisplays;
             _settingsService.Save(updated);
         }
 

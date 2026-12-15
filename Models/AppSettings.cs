@@ -15,6 +15,8 @@ namespace TrayDrop.Models
 
         public string DockEdge { get; set; } = string.Empty;
 
+        public string DockedDisplayId { get; set; } = string.Empty;
+
         public double IndicatorThickness { get; set; } = 12;
 
         public double IndicatorOffset { get; set; } = 0.5;
@@ -27,6 +29,7 @@ namespace TrayDrop.Models
         public string PanelSizePreset { get; set; } = "Standard";
 
         public string DisplayStrategy { get; set; } = "Primary";
+        public bool ShowTrayOnAllDisplays { get; set; }
         public bool AutoCollapseEnabled { get; set; } = true;
         public int AutoCollapseDelaySeconds { get; set; } = 1;
 
@@ -71,12 +74,14 @@ namespace TrayDrop.Models
                 DisplayLanguage = DisplayLanguage,
                 IndicatorSide = IndicatorSide,
                 DockEdge = DockEdge,
+                DockedDisplayId = DockedDisplayId,
                 IndicatorThickness = IndicatorThickness,
                 IndicatorOffset = IndicatorOffset,
                 PanelWidth = PanelWidth,
                 PanelHeight = PanelHeight,
                 PanelSizePreset = PanelSizePreset,
                 DisplayStrategy = DisplayStrategy,
+                ShowTrayOnAllDisplays = ShowTrayOnAllDisplays,
                 AutoCollapseEnabled = AutoCollapseEnabled,
                 AutoCollapseDelaySeconds = AutoCollapseDelaySeconds,
                 ToggleHotkeyModifiers = ToggleHotkeyModifiers,

@@ -40,13 +40,10 @@ namespace TrayDrop.Views
         private const int DefaultExpandedHeight = 560;
         private const int MinExpandedWidth = 260;
         private const int MinExpandedHeight = 360;
-        private const int EdgeInset = 10;
-        private const int DefaultCollapsedHandleLength = 128;
-        private const int DefaultCollapsedHandleThickness = 24;
+        private const int DefaultCollapsedHandleLength = TrayDisplay.HandleLength;
+        private const int DefaultCollapsedHandleThickness = TrayDisplay.HandleThickness;
         private const int CollapsedHandleCornerRadius = 12;
         private const float ExpandedCornerExtent = 32;
-        private const int CollapsedHitPadding = 0;
-        private const int TopCollapsedHitPadding = 0;
         private const double DefaultCollapsedHandleOpacity = 1;
         private const int ExpandDurationMs = 260;
         private const int CollapseDurationMs = 240;
@@ -60,7 +57,6 @@ namespace TrayDrop.Views
         private const uint DwmBbEnable = 0x00000001;
         private const uint DwmBbBlurRegion = 0x00000002;
         private const int DwmColorNone = unchecked((int)0xFFFFFFFE);
-        private const uint SpiGetWorkArea = 0x0030;
         private const int DockTargetThreshold = 72;
         private const uint ShgfiIcon = 0x000000100;
         private const uint ShgfiSmallIcon = 0x000000001;
@@ -68,8 +64,6 @@ namespace TrayDrop.Views
 
         private const int GwlStyle = -16;
         private const int GwlExStyle = -20;
-        private const int SmCxScreen = 0;
-        private const int SmCyScreen = 1;
         private const int WmEraseBackground = 0x0014;
         private const int GdiBlackBrush = 4;
         private const int WmDwmCompositionChanged = 0x031E;
@@ -80,8 +74,6 @@ namespace TrayDrop.Views
         private const int WmGetMinMaxInfo = 0x0024;
         private const int WmHotkey = 0x0312;
         private const int WmClipboardUpdate = 0x031D;
-        private const uint MonitorDefaultToPrimary = 0x00000001;
-        private const uint MonitorDefaultToNearest = 0x00000002;
         private const int ToggleHotkeyId = 0x5101;
         private const int CopyAllHotkeyId = 0x5102;
         private const int CaptureSelectionHotkeyId = 0x5103;
@@ -105,6 +97,7 @@ namespace TrayDrop.Views
         private const int WsExWindowEdge = 0x00000100;
         private const int WsExToolWindow = 0x00000080;
         private const int WsExAppWindow = 0x00040000;
+        private const int WsExNoActivate = 0x08000000;
         private const long HwndTopmostValue = -1;
 
         private static readonly nint HwndTopmost = new(HwndTopmostValue);
@@ -155,7 +148,8 @@ namespace TrayDrop.Views
         private HashSet<string>? _lastAppClipboardPaths;
         private string _dockDragStartSide = "Right";
         private double _dockDragStartOffset;
-        private string? _dockDragTargetSide;
+        private string? _dockDragStartDisplayId;
+        private uint _dockDragStartDpi;
         private NativePoint _dockDragStartPointer;
         private RectInt32 _dockDragStartWindowBounds;
         private NativePoint _dockDragGrabOffsetInWindow;
@@ -174,8 +168,11 @@ namespace TrayDrop.Views
         private int _expandedWidth = DefaultExpandedWidth;
         private int _expandedHeight = DefaultExpandedHeight;
         private AppSettings _settings;
-        private NativeRect? _targetWorkArea;
+        private TrayDisplayLayout _displayLayout = TrayDisplayLayout.Read();
+        private string? _targetDisplayId;
+        private bool _displayRefreshPending;
 
+        internal event EventHandler? DisplayPlacementChanged;
         public event EventHandler? SurfaceExpanded;
         public event EventHandler? SurfacePointerEntered;
         public event EventHandler? SurfacePointerExited;
@@ -217,6 +214,7 @@ namespace TrayDrop.Views
             CollapsedHandlePill.SizeChanged += (_, _) => UpdateCollapsedMaterialEdge();
             _settingsService = settingsService;
             _settings = _settingsService.Current.Clone();
+            SelectPreferredDisplay();
             _expandedWidth = _settings.PanelWidth;
             _expandedHeight = _settings.PanelHeight;
             TrayItemsList.ItemsSource = _visibleTrayRows;
@@ -231,7 +229,7 @@ namespace TrayDrop.Views
             _uiSettings.ColorValuesChanged += OnSystemColorValuesChanged;
 
             ConfigurePresenter();
-            ApplyBorderlessChrome();
+            ApplyBorderlessChrome(_windowHandle);
             HideFromTaskbar();
             ApplyCollapsedStateImmediately();
             SetAlwaysOnTop();
@@ -456,7 +454,6 @@ namespace TrayDrop.Views
             _pointerMonitorTimer?.Start();
             Activate();
             SetAlwaysOnTop();
-            CaptureTargetWorkArea();
             if (!_itemsLoadStarted)
             {
                 _itemsLoadStarted = true;
@@ -528,10 +525,51 @@ namespace TrayDrop.Views
                 return;
             }
 
-            // Resolve once for this presentation. Re-querying the cursor while
-            // animation/layout is running can switch monitors mid-transition.
-            CaptureTargetWorkArea();
+            // The visible handle already owns a display. Use it even if the pointer
+            // is crossing a shared screen boundary as the animation starts.
             BeginExpandAnimation();
+        }
+
+        internal IReadOnlyList<TrayDisplay> Displays => _displayLayout.Displays;
+        internal string ActiveDisplayId => GetTargetDisplay().Id;
+        internal bool IsSurfaceHidden => _isSurfaceHidden;
+        internal bool CanAcceptExternalFiles => !_isDraggingItemsOut && !_isInternalReorderInProgress &&
+            !_isDockDragging && !_isUserResizing && !_isChoosingFiles && !_isExporting &&
+            _surfaceState != SurfaceState.NativeFlyoutOpen;
+
+        internal bool OpenFromIndicator(string displayId, bool duringDrag)
+        {
+            if (_isSurfaceHidden || !_settings.ShowTrayOnAllDisplays ||
+                _displayLayout.Find(displayId) is not { } display || !CanAcceptExternalFiles ||
+                (_isExternalDragActive && !duringDrag))
+            {
+                return false;
+            }
+
+            if (display.Id != ActiveDisplayId)
+            {
+                _targetDisplayId = display.Id;
+                _manualCollapsePointer = null;
+                // Move the same panel to the new handle. Its list and selection remain intact.
+                ApplyCollapsedStateImmediately();
+                SetAlwaysOnTop();
+            }
+
+            ExpandOnHover();
+            return true;
+        }
+
+        internal async Task DropFromIndicatorAsync(string displayId, DragEventArgs e)
+        {
+            if (!HasStorageItems(e) || !OpenFromIndicator(displayId, duringDrag: true))
+            {
+                e.AcceptedOperation = DataPackageOperation.None;
+                return;
+            }
+            e.AcceptedOperation = DataPackageOperation.Copy;
+            BeginExternalFileDrag();
+            await AddDroppedItemsAsync(e);
+            EndExternalDrag();
         }
 
         internal bool IsOpenForAutoCollapse => _isExpanded && !IsMorphing && !_isSurfaceHidden;
@@ -615,8 +653,7 @@ namespace TrayDrop.Views
             _surfaceState = SurfaceState.Expanding;
             _collapseAfterExpand = false;
             _expandAfterCollapse = false;
-            _morphCollapsedBounds = new RectInt32(
-                _appWindow.Position.X, _appWindow.Position.Y, _appWindow.Size.Width, _appWindow.Size.Height);
+            _morphCollapsedBounds = CalculateCollapsedWindowBounds(_settings.IndicatorSide, _settings.IndicatorOffset);
             _morphExpandedBounds = GetExpandedBounds();
             _isExpanded = true;
             UpdateTrayMaterialVisibility();
@@ -753,62 +790,11 @@ namespace TrayDrop.Views
             return CalculateExpandedWindowBounds(_settings.IndicatorSide, _settings.IndicatorOffset);
         }
 
-        private RectInt32 CalculateExpandedWindowBounds(string side, double offset)
-        {
-            var workArea = GetTargetWorkArea();
-            var edgeInset = ToPhysicalPixels(EdgeInset);
-            var minimumWidth = ToPhysicalPixels(MinExpandedWidth);
-            var minimumHeight = ToPhysicalPixels(MinExpandedHeight);
-            var maximumHeight = ToPhysicalPixels(MaxExpandedHeight);
-            var width = Math.Clamp(
-                ToPhysicalPixels(_expandedWidth),
-                minimumWidth,
-                Math.Max(minimumWidth, workArea.Width - (2 * edgeInset)));
-            var height = Math.Clamp(
-                ToPhysicalPixels(_expandedHeight),
-                minimumHeight,
-                Math.Max(minimumHeight, Math.Min(maximumHeight, workArea.Height - (2 * edgeInset))));
+        private RectInt32 CalculateExpandedWindowBounds(string side, double offset) =>
+            GetTargetDisplay().GetPanelBounds(side, offset, _expandedWidth, _expandedHeight);
 
-            var x = side switch
-            {
-                "Left" => workArea.Left,
-                "Top" => Lerp(workArea.Left, Math.Max(workArea.Left, workArea.Right - width), offset),
-                _ => Math.Max(workArea.Left, workArea.Right - width)
-            };
-
-            var y = side switch
-            {
-                "Top" => workArea.Top,
-                _ => Lerp(workArea.Top, Math.Max(workArea.Top, workArea.Bottom - height), offset)
-            };
-
-            return new RectInt32(x, y, width, height);
-        }
-
-        private RectInt32 CalculateCollapsedWindowBounds(string side, double offset)
-        {
-            var workArea = GetTargetWorkArea();
-            var visibleLength = ToPhysicalPixels(GetCollapsedVisibleLength());
-            var visibleThickness = ToPhysicalPixels(GetCollapsedVisibleThickness());
-            var hitPadding = ToPhysicalPixels(side == "Top" ? TopCollapsedHitPadding : CollapsedHitPadding);
-
-            if (side == "Top")
-            {
-                var collapsedWidth = visibleLength + (2 * hitPadding);
-                var collapsedHeight = visibleThickness + (2 * hitPadding);
-                var x = Lerp(workArea.Left, Math.Max(workArea.Left, workArea.Right - collapsedWidth), offset);
-                return new RectInt32(x, workArea.Top, collapsedWidth, collapsedHeight);
-            }
-
-            var collapsedWindowWidth = visibleThickness + (2 * hitPadding);
-            var collapsedWindowHeight = visibleLength + (2 * hitPadding);
-            var y = Lerp(workArea.Top, Math.Max(workArea.Top, workArea.Bottom - collapsedWindowHeight), offset);
-            var xPosition = side == "Left"
-                ? workArea.Left
-                : workArea.Right - collapsedWindowWidth;
-
-            return new RectInt32(xPosition, y, collapsedWindowWidth, collapsedWindowHeight);
-        }
+        private RectInt32 CalculateCollapsedWindowBounds(string side, double offset) =>
+            GetTargetDisplay().GetHandleBounds(side, offset);
 
         private static int GetCollapsedVisibleLength()
         {
@@ -908,7 +894,7 @@ namespace TrayDrop.Views
             }
         }
 
-        private static PathFigure CreatePillOutline(double inset, double right, double bottom, double radius)
+        internal static PathFigure CreatePillOutline(double inset, double right, double bottom, double radius)
         {
             var figure = new PathFigure
             {
@@ -965,6 +951,7 @@ namespace TrayDrop.Views
             UpdateCollapsedMaterialEdge();
             UpdateTrayMaterialVisibility();
             ShowNormalState();
+            DisplayPlacementChanged?.Invoke(this, EventArgs.Empty);
         }
 
         private void ApplyExpandedStateImmediately(bool applyBounds = true)
@@ -996,6 +983,7 @@ namespace TrayDrop.Views
             CollapsedHandleRoot.Visibility = Visibility.Collapsed;
             CollapsedHandlePill.Opacity = 0;
             UpdateItemsView();
+            DisplayPlacementChanged?.Invoke(this, EventArgs.Empty);
         }
 
         private void ResetExpandedContentVisualState()
@@ -1007,6 +995,9 @@ namespace TrayDrop.Views
 
         private void OnSettingsChanged(object? sender, AppSettings settings)
         {
+            var placementChanged = _settings.DisplayStrategy != settings.DisplayStrategy ||
+                _settings.DockedDisplayId != settings.DockedDisplayId ||
+                (_settings.ShowTrayOnAllDisplays && !settings.ShowTrayOnAllDisplays);
             _settings = settings.Clone();
             ConfigureTrayMaterial();
 
@@ -1016,7 +1007,10 @@ namespace TrayDrop.Views
                 return;
             }
 
-            _targetWorkArea = null;
+            if (placementChanged)
+            {
+                SelectPreferredDisplay();
+            }
 
             ApplyDockEdge(
                 _settings.DockEdge,
@@ -1050,37 +1044,45 @@ namespace TrayDrop.Views
             }
         }
 
-        private void ApplyBorderlessChrome()
+        internal static void ApplyBorderlessChrome(nint windowHandle)
         {
-            ApplyBorderlessFrameStyle();
+            ApplyBorderlessFrameStyle(windowHandle);
             // The compositor owns the visible contour. Suppress the second border
             // and corner shape that DWM can otherwise paint behind transparent pixels.
             var nonClientRenderingPolicy = DwmncrpDisabled;
             DwmSetWindowAttribute(
-                _windowHandle,
+                windowHandle,
                 DwmwaNcRenderingPolicy,
                 ref nonClientRenderingPolicy,
                 Marshal.SizeOf<int>());
             var cornerPreference = DwmwcpDoNotRound;
             DwmSetWindowAttribute(
-                _windowHandle,
+                windowHandle,
                 DwmwaWindowCornerPreference,
                 ref cornerPreference,
                 Marshal.SizeOf<int>());
             var borderColor = DwmColorNone;
             DwmSetWindowAttribute(
-                _windowHandle,
+                windowHandle,
                 DwmwaBorderColor,
                 ref borderColor,
                 Marshal.SizeOf<int>());
-            EnableTransparentClientArea();
+            EnableTransparentClientArea(windowHandle);
         }
 
-        private void ApplyCollapsedWindowRegion()
+        internal static void MakePassiveToolWindow(nint windowHandle)
         {
-            var width = Math.Max(1, _appWindow.Size.Width);
-            var height = Math.Max(1, _appWindow.Size.Height);
-            var cornerDiameter = Math.Max(1, 2 * ToPhysicalPixels(CollapsedHandleCornerRadius));
+            var style = GetWindowLong(windowHandle, GwlExStyle);
+            SetWindowLong(windowHandle, GwlExStyle, (style | WsExToolWindow | WsExNoActivate) & ~WsExAppWindow);
+        }
+
+        private void ApplyCollapsedWindowRegion() =>
+            ApplyCollapsedWindowRegion(_windowHandle, _appWindow.Size, 2 * ToPhysicalPixels(CollapsedHandleCornerRadius));
+
+        internal static void ApplyCollapsedWindowRegion(nint windowHandle, SizeInt32 size, int cornerDiameter)
+        {
+            var width = Math.Max(1, size.Width);
+            var height = Math.Max(1, size.Height);
             // The HWND region only handles input. Keep it just beyond the antialiased fill.
             const int pixelPadding = 1;
             var region = CreateRoundRectRgn(
@@ -1095,17 +1097,17 @@ namespace TrayDrop.Views
                 return;
             }
 
-            if (SetWindowRgn(_windowHandle, region, true) == 0)
+            if (SetWindowRgn(windowHandle, region, true) == 0)
             {
                 DeleteObject(region);
             }
         }
 
-        private void ApplyBorderlessFrameStyle()
+        private static void ApplyBorderlessFrameStyle(nint windowHandle)
         {
-            var style = GetWindowLong(_windowHandle, GwlStyle);
+            var style = GetWindowLong(windowHandle, GwlStyle);
             var updatedStyle = style & ~(WsThickFrame | WsCaption);
-            var extendedStyle = GetWindowLong(_windowHandle, GwlExStyle);
+            var extendedStyle = GetWindowLong(windowHandle, GwlExStyle);
             var updatedExtendedStyle = extendedStyle & ~WsExWindowEdge;
             if (updatedStyle == style && updatedExtendedStyle == extendedStyle)
             {
@@ -1114,15 +1116,15 @@ namespace TrayDrop.Views
 
             if (updatedStyle != style)
             {
-                SetWindowLong(_windowHandle, GwlStyle, updatedStyle);
+                SetWindowLong(windowHandle, GwlStyle, updatedStyle);
             }
 
             if (updatedExtendedStyle != extendedStyle)
             {
-                SetWindowLong(_windowHandle, GwlExStyle, updatedExtendedStyle);
+                SetWindowLong(windowHandle, GwlExStyle, updatedExtendedStyle);
             }
             SetWindowPos(
-                _windowHandle,
+                windowHandle,
                 0,
                 0,
                 0,
@@ -1131,12 +1133,12 @@ namespace TrayDrop.Views
                 SwpNoMove | SwpNoSize | SwpNoActivate | SwpFrameChanged);
         }
 
-        private void EnableTransparentClientArea()
+        internal static void EnableTransparentClientArea(nint windowHandle)
         {
             // Extend DWM alpha composition across the entire client area.
             // The off-window blur region keeps the HWND itself free of material.
             var margins = new FrameMargins { Left = -1, Right = -1, Top = -1, Bottom = -1 };
-            DwmExtendFrameIntoClientArea(_windowHandle, ref margins);
+            DwmExtendFrameIntoClientArea(windowHandle, ref margins);
             var region = CreateRectRgn(-2, -2, -1, -1);
             if (region == 0)
             {
@@ -1151,7 +1153,7 @@ namespace TrayDrop.Views
                     Enable = 1,
                     BlurRegion = region
                 };
-                DwmEnableBlurBehindWindow(_windowHandle, ref settings);
+                DwmEnableBlurBehindWindow(windowHandle, ref settings);
             }
             finally
             {
@@ -1161,12 +1163,17 @@ namespace TrayDrop.Views
 
         private void MoveSurfaceBounds(RectInt32 bounds)
         {
+            MoveTransparentWindow(_windowHandle, _appWindow, bounds);
+        }
+
+        internal static void MoveTransparentWindow(nint windowHandle, AppWindow appWindow, RectInt32 bounds)
+        {
             // A transparent HWND must not reuse an opaque backing rectangle
             // from its previous position or size.
-            if (!SetWindowPos(_windowHandle, 0, bounds.X, bounds.Y, bounds.Width, bounds.Height,
+            if (!SetWindowPos(windowHandle, 0, bounds.X, bounds.Y, bounds.Width, bounds.Height,
                 SwpNoZOrder | SwpNoActivate | SwpNoCopyBits))
             {
-                _appWindow.MoveAndResize(bounds);
+                appWindow.MoveAndResize(bounds);
             }
         }
 
@@ -1221,7 +1228,8 @@ namespace TrayDrop.Views
             _isDockDragging = true;
             _dockDragStartSide = _settings.IndicatorSide;
             _dockDragStartOffset = _settings.IndicatorOffset;
-            _dockDragTargetSide = _settings.IndicatorSide;
+            _dockDragStartDisplayId = GetTargetDisplay().Id;
+            _dockDragStartDpi = Math.Max(1, GetDpiForWindow(_windowHandle));
             _dockDragStartWindowBounds = new RectInt32(
                 _appWindow.Position.X,
                 _appWindow.Position.Y,
@@ -1259,25 +1267,27 @@ namespace TrayDrop.Views
 
         private void MoveDockDrag(NativePoint cursor)
         {
-            var targetSide = GetDockTargetSide(cursor);
-            _dockDragTargetSide = targetSide;
-            var anchoredBounds = CalculatePointerAnchoredDockDragBounds(cursor);
-            if (targetSide is not null)
+            var point = new PointInt32(cursor.X, cursor.Y);
+            var display = _displayLayout.Nearest(point);
+            var (side, distance) = display.NearestDockEdge(point, DockTargetThreshold);
+            var anchored = CalculatePointerAnchoredDockDragBounds(point, display);
+            if (side is null)
             {
-                var offset = GetOffsetForDockTarget(targetSide, anchoredBounds);
-                var dockedBounds = CalculateExpandedWindowBounds(targetSide, offset);
-                var magneticStrength = GetDockMagneticStrength(targetSide, cursor);
-                MoveSurfaceBounds(BlendBounds(anchoredBounds, dockedBounds, magneticStrength));
-                ShowDockPreview(targetSide);
-            }
-            else
-            {
-                MoveSurfaceBounds(anchoredBounds);
+                MoveSurfaceBounds(anchored);
                 HideDockPreview();
+                return;
             }
+
+            var offset = display.OffsetAt(side, anchored);
+            var docked = display.GetPanelBounds(side, offset, _expandedWidth, _expandedHeight);
+            var proximity = 1 - Math.Clamp(distance / (double)display.ToPixels(DockTargetThreshold), 0, 1);
+            // Keep the pointer anchored while previewing the edge. Release performs the exact snap.
+            var strength = 0.08 + (0.52 * proximity * proximity * proximity);
+            MoveSurfaceBounds(BlendBounds(anchored, docked, strength));
+            ShowDockPreview(side);
         }
 
-        private void OnPositionHandlePointerReleased(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e)
+        private void OnPositionHandlePointerReleased(object sender, PointerRoutedEventArgs e)
         {
             if (!_isDockDragging)
             {
@@ -1287,24 +1297,23 @@ namespace TrayDrop.Views
             TopDockHandle.ReleasePointerCapture(e.Pointer);
             HideDockPreview();
 
-            if (GetCursorPos(out var cursor) && _dockDragTargetSide is not null)
-            {
-                CaptureTargetWorkArea(cursor);
-                var anchoredBounds = CalculatePointerAnchoredDockDragBounds(cursor);
-                FinishDockDrag(
-                    _dockDragTargetSide,
-                    GetOffsetForDockTarget(_dockDragTargetSide, anchoredBounds),
-                    save: true);
-            }
-            else
-            {
-                FinishDockDrag(
-                    _dockDragStartSide,
-                    _dockDragStartOffset,
-                    save: false);
-            }
-
+            FinishDockDragAt(GetCursorPos(out var cursor) ? new PointInt32(cursor.X, cursor.Y) : null);
             e.Handled = true;
+        }
+
+        private void FinishDockDragAt(PointInt32? position)
+        {
+            if (position is { } point)
+            {
+                var display = _displayLayout.Nearest(point);
+                if (display.NearestDockEdge(point, DockTargetThreshold).Edge is { } side)
+                {
+                    var anchored = CalculatePointerAnchoredDockDragBounds(point, display);
+                    FinishDockDrag(display, side, display.OffsetAt(side, anchored), save: true);
+                    return;
+                }
+            }
+            FinishDockDrag(GetDockStartDisplay(), _dockDragStartSide, _dockDragStartOffset, save: false);
         }
 
         private void OnPositionHandlePointerCanceled(object sender, PointerRoutedEventArgs e)
@@ -1316,80 +1325,26 @@ namespace TrayDrop.Views
 
             TopDockHandle.ReleasePointerCapture(e.Pointer);
             HideDockPreview();
-            FinishDockDrag(_dockDragStartSide, _dockDragStartOffset, save: false);
+            FinishDockDrag(GetDockStartDisplay(), _dockDragStartSide, _dockDragStartOffset, save: false);
             e.Handled = true;
         }
 
-        private string? GetDockTargetSide(NativePoint cursor)
+        private TrayDisplay GetDockStartDisplay() => _displayLayout.Find(_dockDragStartDisplayId) ?? GetTargetDisplay();
+
+        private RectInt32 CalculatePointerAnchoredDockDragBounds(PointInt32 cursor, TrayDisplay display)
         {
-            var workArea = CaptureTargetWorkArea(cursor);
-            var threshold = ToPhysicalPixels(DockTargetThreshold);
-            var topDistance = Math.Abs(cursor.Y - workArea.Top);
-            var leftDistance = Math.Abs(cursor.X - workArea.Left);
-            var rightDistance = Math.Abs(workArea.Right - cursor.X);
-            var closestDistance = Math.Min(topDistance, Math.Min(leftDistance, rightDistance));
-
-            if (closestDistance <= threshold)
-            {
-                if (closestDistance == topDistance)
-                {
-                    return "Top";
-                }
-
-                return closestDistance == leftDistance ? "Left" : "Right";
-            }
-
-            return null;
+            var panel = display.GetPanelBounds(_dockDragStartSide, 0, _expandedWidth, _expandedHeight);
+            var work = display.WorkArea;
+            var scale = display.Dpi / (double)_dockDragStartDpi;
+            var x = cursor.X - (int)Math.Round(_dockDragGrabOffsetInWindow.X * scale);
+            var y = cursor.Y - (int)Math.Round(_dockDragGrabOffsetInWindow.Y * scale);
+            var visible = Math.Min(display.ToPixels(32), Math.Min(work.Width, work.Height));
+            x = Math.Clamp(x, work.X - panel.Width + Math.Min(panel.Width, visible), work.X + work.Width - visible);
+            y = Math.Clamp(y, work.Y, work.Y + work.Height - visible);
+            return new RectInt32(x, y, panel.Width, panel.Height);
         }
 
-        private RectInt32 CalculatePointerAnchoredDockDragBounds(NativePoint cursor)
-        {
-            var workArea = GetTargetWorkArea();
-            var x = cursor.X - _dockDragGrabOffsetInWindow.X;
-            var y = cursor.Y - _dockDragGrabOffsetInWindow.Y;
-            x = Math.Clamp(x, workArea.Left - _dockDragStartWindowBounds.Width + 32, workArea.Right - 32);
-            y = Math.Clamp(y, workArea.Top, workArea.Bottom - 32);
-            return new RectInt32(
-                x,
-                y,
-                _dockDragStartWindowBounds.Width,
-                _dockDragStartWindowBounds.Height);
-        }
-
-        private double GetOffsetForDockTarget(string side, RectInt32 anchoredBounds)
-        {
-            var workArea = GetTargetWorkArea();
-            return side == "Top"
-                ? Math.Clamp(
-                    (anchoredBounds.X - workArea.Left) /
-                    Math.Max(1.0, workArea.Width - anchoredBounds.Width),
-                    0,
-                    1)
-                : Math.Clamp(
-                    (anchoredBounds.Y - workArea.Top) /
-                    Math.Max(1.0, workArea.Height - anchoredBounds.Height),
-                    0,
-                    1);
-        }
-
-        private double GetDockMagneticStrength(string side, NativePoint cursor)
-        {
-            var workArea = GetTargetWorkArea();
-            var distance = side switch
-            {
-                "Left" => Math.Abs(cursor.X - workArea.Left),
-                "Top" => Math.Abs(cursor.Y - workArea.Top),
-                _ => Math.Abs(workArea.Right - cursor.X)
-            };
-            var threshold = ToPhysicalPixels(DockTargetThreshold);
-            if (distance > threshold) return 0;
-
-            var proximity = 1 - Math.Clamp(distance / Math.Max(1.0, threshold), 0, 1);
-            // Keep the pointer anchored to the window while dragging. The edge
-            // becomes noticeably magnetic only at close range; release still
-            // performs the final, exact dock.
-            return 0.08 + (0.52 * proximity * proximity * proximity);
-        }
+        private double GetOffsetForDockTarget(string side, RectInt32 bounds) => GetTargetDisplay().OffsetAt(side, bounds);
 
         private static RectInt32 BlendBounds(RectInt32 from, RectInt32 to, double progress)
         {
@@ -1462,16 +1417,18 @@ namespace TrayDrop.Views
             }
         }
 
-        private void FinishDockDrag(string side, double offset, bool save)
+        private void FinishDockDrag(TrayDisplay display, string side, double offset, bool save)
         {
-            var target = CalculateExpandedWindowBounds(side, offset);
+            var target = display.GetPanelBounds(side, offset, _expandedWidth, _expandedHeight);
             AnimateWindowBounds(target, DockSnapDurationMs, () =>
             {
                 _isDockDragging = false;
+                _targetDisplayId = display.Id;
                 ApplyDockEdge(side, offset, save: false, applyBounds: false);
                 ApplyExpandedStateImmediately(applyBounds: false);
                 if (save)
                 {
+                    _settings.DockedDisplayId = display.Id;
                     _settingsService.Save(_settings);
                 }
 
@@ -1514,6 +1471,7 @@ namespace TrayDrop.Views
             CancelBoundsAnimation();
             if (restoreOriginalDock)
             {
+                _targetDisplayId = GetDockStartDisplay().Id;
                 ApplyDockEdge(
                     _dockDragStartSide,
                     _dockDragStartOffset,
@@ -1564,18 +1522,24 @@ namespace TrayDrop.Views
             }
 
             e.AcceptedOperation = DataPackageOperation.Copy;
+            BeginExternalFileDrag();
+            Expand();
+            ShowDragOverState();
+        }
+
+        private void BeginExternalFileDrag()
+        {
             _dragLeaveTimer.Stop();
             _dropConfirmationTimer.Stop();
-
             if (!_isExternalDragActive)
             {
                 _isExternalDragActive = true;
-                _surfaceState = SurfaceState.ExternalDragOver;
+                if (_isExpanded && !IsMorphing)
+                {
+                    _surfaceState = SurfaceState.ExternalDragOver;
+                }
                 ExternalDragStarted?.Invoke(this, EventArgs.Empty);
             }
-
-            Expand();
-            ShowDragOverState();
         }
 
         private void OnExternalDragOver(object sender, DragEventArgs e)
@@ -2857,7 +2821,7 @@ namespace TrayDrop.Views
 
             if (message == WmDwmCompositionChanged)
             {
-                EnableTransparentClientArea();
+                EnableTransparentClientArea(hWnd);
             }
 
             if (message == WmEraseBackground && GetClientRect(hWnd, out var clientRect))
@@ -3017,7 +2981,7 @@ namespace TrayDrop.Views
             if (_isSurfaceHidden)
             {
                 _isSurfaceHidden = false;
-                CaptureTargetWorkArea();
+                SelectPreferredDisplay();
                 ApplyCollapsedStateImmediately();
                 ShowWindow(_windowHandle, ShowWindowNoActivate);
                 SetAlwaysOnTop();
@@ -3025,8 +2989,8 @@ namespace TrayDrop.Views
             }
 
             CancelDockDrag(restoreOriginalDock: true);
-            ApplyCollapsedStateImmediately();
             _isSurfaceHidden = true;
+            ApplyCollapsedStateImmediately();
             ShowWindow(_windowHandle, ShowWindowHide);
         }
 
@@ -3252,28 +3216,12 @@ namespace TrayDrop.Views
         private void ApplyMinimumTrackSize(nint lParam)
         {
             var minMaxInfo = Marshal.PtrToStructure<MinMaxInfo>(lParam);
-            if (_isExpanded)
-            {
-                var minimumWidth = ToPhysicalPixels(MinExpandedWidth);
-                var minimumHeight = ToPhysicalPixels(MinExpandedHeight);
-                minMaxInfo.MinimumTrackSize.X = minimumWidth;
-                minMaxInfo.MinimumTrackSize.Y = minimumHeight;
-                minMaxInfo.MaximumTrackSize.X = Math.Max(
-                    minimumWidth,
-                    GetSystemMetrics(SmCxScreen) - ToPhysicalPixels(20));
-                minMaxInfo.MaximumTrackSize.Y = Math.Min(
-                    ToPhysicalPixels(MaxExpandedHeight),
-                    Math.Max(minimumHeight, GetSystemMetrics(SmCyScreen)));
-            }
-            else
-            {
-                // Collapsed MoveAndResize calls must not inherit the expanded 260x360 track minimum.
-                minMaxInfo.MinimumTrackSize.X = 1;
-                minMaxInfo.MinimumTrackSize.Y = 1;
-                minMaxInfo.MaximumTrackSize.X = GetSystemMetrics(SmCxScreen);
-                minMaxInfo.MaximumTrackSize.Y = GetSystemMetrics(SmCyScreen);
-            }
-
+            var display = GetTargetDisplay();
+            var work = display.WorkArea;
+            minMaxInfo.MinimumTrackSize.X = _isExpanded ? Math.Min(work.Width, display.ToPixels(MinExpandedWidth)) : 1;
+            minMaxInfo.MinimumTrackSize.Y = _isExpanded ? Math.Min(work.Height, display.ToPixels(MinExpandedHeight)) : 1;
+            minMaxInfo.MaximumTrackSize.X = work.Width;
+            minMaxInfo.MaximumTrackSize.Y = _isExpanded ? Math.Min(work.Height, display.ToPixels(MaxExpandedHeight)) : work.Height;
             Marshal.StructureToPtr(minMaxInfo, lParam, false);
         }
 
@@ -3292,117 +3240,70 @@ namespace TrayDrop.Views
             return (float)(physicalPixels * 96.0 / GetDpiForWindow(_windowHandle));
         }
 
+        private TrayDisplay GetTargetDisplay() =>
+            _displayLayout.Find(_targetDisplayId) ?? _displayLayout.Find(_settings.DockedDisplayId) ?? _displayLayout.Primary;
+
         private NativeRect GetTargetWorkArea()
         {
-            if (_targetWorkArea is NativeRect targetWorkArea)
-            {
-                return targetWorkArea;
-            }
+            var area = GetTargetDisplay().WorkArea;
+            return new NativeRect { Left = area.X, Top = area.Y, Right = area.X + area.Width, Bottom = area.Y + area.Height };
+        }
 
-            return CaptureTargetWorkArea();
+        private void SelectPreferredDisplay()
+        {
+            var display = !_settings.ShowTrayOnAllDisplays && _settings.DisplayStrategy == "Pointer" &&
+                GetCursorPos(out var cursor)
+                ? _displayLayout.Nearest(new PointInt32(cursor.X, cursor.Y))
+                : _displayLayout.Find(_settings.DockedDisplayId) ?? _displayLayout.Primary;
+            _targetDisplayId = display.Id;
+        }
+
+        internal void UpdateDisplays(TrayDisplayLayout layout)
+        {
+            var before = GetTargetDisplay();
+            _displayLayout = layout;
+            _displayRefreshPending |= before != GetTargetDisplay();
+            SyncPointerDisplayWhileCollapsed();
         }
 
         private void SyncPointerDisplayWhileCollapsed()
         {
-            if (_settings.DisplayStrategy != "Pointer" || _isSurfaceHidden ||
-                _surfaceState != SurfaceState.Collapsed || _isDockDragging ||
-                _isExternalDragActive || !GetCursorPos(out var cursor) ||
-                !TryGetWorkAreaFromPoint(cursor, out var pointerWorkArea))
+            if (_isSurfaceHidden || IsMorphing || _isDockDragging || _isUserResizing ||
+                _isExternalDragActive || _isDraggingItemsOut || _isInternalReorderInProgress ||
+                (_surfaceState != SurfaceState.Collapsed && _surfaceState != SurfaceState.Expanded &&
+                 _surfaceState != SurfaceState.SearchActive))
             {
                 return;
             }
 
-            if (_targetWorkArea is NativeRect currentWorkArea &&
-                WorkAreasEqual(currentWorkArea, pointerWorkArea))
+            var redisplay = _displayRefreshPending;
+            _displayRefreshPending = false;
+            if (!_settings.ShowTrayOnAllDisplays && _settings.DisplayStrategy == "Pointer" &&
+                _surfaceState == SurfaceState.Collapsed &&
+                GetCursorPos(out var cursor))
+            {
+                var destination = _displayLayout.Nearest(new PointInt32(cursor.X, cursor.Y));
+                if (destination.Id != GetTargetDisplay().Id)
+                {
+                    _targetDisplayId = destination.Id;
+                    redisplay = true;
+                }
+            }
+
+            if (!redisplay)
             {
                 return;
             }
 
-            _targetWorkArea = pointerWorkArea;
-            ApplyCollapsedStateImmediately();
+            if (_isExpanded)
+            {
+                ApplyExpandedStateImmediately();
+            }
+            else
+            {
+                ApplyCollapsedStateImmediately();
+            }
             SetAlwaysOnTop();
-        }
-
-        private NativeRect CaptureTargetWorkArea()
-        {
-            return _settings.DisplayStrategy == "Pointer" && GetCursorPos(out var cursor)
-                ? CaptureTargetWorkArea(cursor)
-                : CapturePrimaryWorkArea();
-        }
-
-        private NativeRect CaptureTargetWorkArea(NativePoint cursor)
-        {
-            if (TryGetWorkAreaFromPoint(cursor, out var workArea))
-            {
-                _targetWorkArea = workArea;
-                return workArea;
-            }
-
-            return CapturePrimaryWorkArea();
-        }
-
-        private NativeRect CapturePrimaryWorkArea()
-        {
-            if (TryGetPrimaryWorkArea(out var workArea))
-            {
-                _targetWorkArea = workArea;
-                return workArea;
-            }
-
-            workArea = GetPrimaryWorkAreaFallback();
-            _targetWorkArea = workArea;
-            return workArea;
-        }
-
-        private static bool TryGetPrimaryWorkArea(out NativeRect workArea)
-        {
-            var monitor = MonitorFromPoint(default, MonitorDefaultToPrimary);
-            return TryGetMonitorWorkArea(monitor, out workArea);
-        }
-
-        private static bool TryGetWorkAreaFromPoint(NativePoint point, out NativeRect workArea)
-        {
-            var monitor = MonitorFromPoint(point, MonitorDefaultToNearest);
-            return TryGetMonitorWorkArea(monitor, out workArea);
-        }
-
-        private static bool TryGetMonitorWorkArea(nint monitor, out NativeRect workArea)
-        {
-            var monitorInfo = new MonitorInfo
-            {
-                Size = Marshal.SizeOf<MonitorInfo>()
-            };
-
-            if (monitor != 0 && GetMonitorInfo(monitor, ref monitorInfo))
-            {
-                workArea = monitorInfo.WorkArea;
-                return true;
-            }
-
-            workArea = default;
-            return false;
-        }
-
-        private static bool WorkAreasEqual(NativeRect first, NativeRect second)
-        {
-            return first.Left == second.Left && first.Top == second.Top &&
-                   first.Right == second.Right && first.Bottom == second.Bottom;
-        }
-
-        private static NativeRect GetPrimaryWorkAreaFallback()
-        {
-            if (SystemParametersInfo(SpiGetWorkArea, 0, out var workArea, 0))
-            {
-                return workArea;
-            }
-
-            return new NativeRect
-            {
-                Left = 0,
-                Top = 0,
-                Right = GetSystemMetrics(SmCxScreen),
-                Bottom = GetSystemMetrics(SmCyScreen)
-            };
         }
 
         private delegate nint SubclassProc(
@@ -3454,15 +3355,6 @@ namespace TrayDrop.Views
         {
             public int X;
             public int Y;
-        }
-
-        [StructLayout(LayoutKind.Sequential)]
-        private struct MonitorInfo
-        {
-            public int Size;
-            public NativeRect Monitor;
-            public NativeRect WorkArea;
-            public uint Flags;
         }
 
         [StructLayout(LayoutKind.Sequential)]
@@ -3519,9 +3411,6 @@ namespace TrayDrop.Views
         private static extern bool DestroyIcon(nint iconHandle);
 
         [DllImport("user32.dll")]
-        private static extern int GetSystemMetrics(int nIndex);
-
-        [DllImport("user32.dll")]
         private static extern bool ShowWindow(nint hWnd, int nCmdShow);
 
         [DllImport("user32.dll")]
@@ -3547,13 +3436,6 @@ namespace TrayDrop.Views
         private static extern uint GetDpiForWindow(nint hWnd);
 
         [DllImport("user32.dll", SetLastError = true)]
-        private static extern bool SystemParametersInfo(
-            uint uiAction,
-            uint uiParam,
-            out NativeRect pvParam,
-            uint fWinIni);
-
-        [DllImport("user32.dll", SetLastError = true)]
         private static extern bool SetWindowPos(
             nint hWnd,
             nint hWndInsertAfter,
@@ -3571,12 +3453,6 @@ namespace TrayDrop.Views
 
         [DllImport("user32.dll", SetLastError = true)]
         private static extern bool GetCursorPos(out NativePoint lpPoint);
-
-        [DllImport("user32.dll")]
-        private static extern nint MonitorFromPoint(NativePoint point, uint flags);
-
-        [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-        private static extern bool GetMonitorInfo(nint monitor, ref MonitorInfo monitorInfo);
 
         [DllImport("user32.dll", EntryPoint = "GetWindowLongW", SetLastError = true)]
         private static extern int GetWindowLong(nint hWnd, int nIndex);

@@ -134,6 +134,7 @@ namespace TrayDrop.Services
                 DisplayLanguage = LocalizationService.NormalizePreference(settings.DisplayLanguage),
                 IndicatorSide = side,
                 DockEdge = side,
+                DockedDisplayId = settings.DockedDisplayId?.Trim() ?? string.Empty,
                 // The indicator now has a fixed system-style thickness; ignore legacy custom values.
                 IndicatorThickness = 12,
                 IndicatorOffset = Math.Clamp(settings.IndicatorOffset, 0.0, 1.0),
@@ -141,6 +142,7 @@ namespace TrayDrop.Services
                 PanelHeight = Math.Clamp(settings.PanelHeight, 360, 900),
                 PanelSizePreset = preset,
                 DisplayStrategy = displayStrategy,
+                ShowTrayOnAllDisplays = settings.ShowTrayOnAllDisplays,
                 AutoCollapseEnabled = settings.AutoCollapseEnabled,
                 AutoCollapseDelaySeconds = Math.Clamp(settings.AutoCollapseDelaySeconds, 1, AppSettings.MaximumAutoCollapseDelaySeconds),
                 ToggleHotkeyModifiers = SanitizeHotkeyModifiers(settings.ToggleHotkeyModifiers),

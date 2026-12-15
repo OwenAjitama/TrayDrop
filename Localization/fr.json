@@ -226,5 +226,7 @@
   "恢复托盘位置和尺寸": "Réinitialiser la position et la taille",
   "恢复默认材质": "Réinitialiser le matériau",
   "剪贴板": "Presse-papiers",
-  "收起到浮标": "Réduire à la poignée latérale"
+  "收起到浮标": "Réduire à la poignée latérale",
+  "在所有屏幕上同时显示托盘": "Afficher le plateau sur tous les écrans",
+  "固定在停靠的屏幕": "Rester sur l’écran d’ancrage"
 }

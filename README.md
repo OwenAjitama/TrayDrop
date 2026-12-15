@@ -51,7 +51,7 @@ GitHub 安装包尚未做 Authenticode 签名，Windows 可能显示 SmartScreen
 | 要改什么 | 从哪里开始 |
 | --- | --- |
 | 启动、单实例、欢迎引导、自动收起、退出 | [App.xaml.cs](App.xaml.cs) 的 `OnLaunched`、`CollapseIfPointerIsAway`、`ExitApplication`。通知区域图标及菜单看 [TrayIconService.cs](Services/TrayIconService.cs)，引导界面看 [WelcomeWindow.xaml](Views/WelcomeWindow.xaml)。 |
-| 浮标、动画、停靠、多屏、缩放 | [EdgeTrayWindow.xaml](Views/EdgeTrayWindow.xaml) 和 [EdgeTrayWindow.xaml.cs](Views/EdgeTrayWindow.xaml.cs) 的 `Expand`、`Collapse`、`CalculateCollapsedWindowBounds`、`CalculateExpandedWindowBounds`、`CaptureTargetWorkArea`。[EdgeIndicatorService.cs](Services/EdgeIndicatorService.cs) 管理窗口并转发事件。 |
+| 浮标、动画、停靠、多屏、缩放 | [EdgeTrayWindow.xaml.cs](Views/EdgeTrayWindow.xaml.cs) 的 `Expand`、`Collapse` 和 `FinishDockDragAt`。[TrayDisplayLayout.cs](Services/TrayDisplayLayout.cs) 计算各显示器上的窗口位置，[EdgeIndicatorService.cs](Services/EdgeIndicatorService.cs) 管理多屏浮标。 |
 | 拖入、拖出、图标和预览 | 在 `EdgeTrayWindow.xaml.cs` 搜 `AddStorageItemsToTrayAsync`、`OnTrayItemDragOutStarting`、`LoadThumbnailAsync`、`ShowPreviewAsync`。模型见 [TrayItem.cs](Models/TrayItem.cs)。 |
 | 搜索、排序、分组、多选、固定、删除和导出 | 在 `EdgeTrayWindow.xaml.cs` 搜 `RefreshVisibleItems`、`ApplyCurrentSort`、`OnTogglePinClicked`、`OnDeleteSelectedItemsClicked`、`OnExportZipClicked`、`OnExportFolderClicked`。`_trayItems` 是主列表，`_visibleTrayItems` 和 `_visibleTrayRows` 用于显示。 |
 | 全局快捷键、资源管理器选区、剪贴板 | 在 `EdgeTrayWindow.xaml.cs` 搜 `RegisterConfiguredHotkeys`、`CaptureExplorerSelectionAsync`、`ProcessClipboardFilesAsync`、`CopyTrayItemByIndexAsync`。设置界面在 [SettingsWindow.xaml](Views/SettingsWindow.xaml) 及其 [代码后置](Views/SettingsWindow.xaml.cs)。 |
@@ -64,7 +64,7 @@ GitHub 安装包尚未做 Authenticode 签名，Windows 可能显示 SmartScreen
 - **原文件与列表**。暂存原始路径，按不区分大小写的路径去重。删除卡片只变更列表。源文件移动或删除后保留缺失记录，拖出与复制时检查来源。固定状态随列表保存，固定项排在顶部。
 - **本地数据**。非打包版使用 `%LOCALAPPDATA%\TrayDrop`，MSIX 版使用 `ApplicationData.Current.LocalFolder`。`settings.json` 保存偏好，`tray-items.json` 保存路径、固定状态和手动顺序等。两者使用临时文件再替换，改字段时检查旧 JSON 的默认值与迁移逻辑。[AppDataDirectory.cs](Services/AppDataDirectory.cs)
 - **与其他工具交换文件**。本机使用 Windows 文件拖放或剪贴板文件项。默认 `Ctrl+Alt+T` 切换托盘显示，`Ctrl+Alt+C` 复制有效项目，`Ctrl+Alt+S` 暂存资源管理器选中项，`Ctrl+Alt+1` 到 `Ctrl+Alt+9` 复制当前可见列表的对应项。开启文件剪贴板监控后，由剪贴板变化触发暂存，选区快捷键停用。
-- **浮标与面板**。共用一个边缘窗口，搜索、菜单和拖放期间有自动收起保护。改窗口几何时检查 DPI 换算和原生显示器工作区，尤其是左侧副屏的负坐标。改 Win32 调用时考虑 x86，`46628a9` 修复过窗口样式读写在 32 位 Windows 上的问题。
+- **浮标与面板**。多屏浮标模式为其他显示器提供入口，共用一个面板和暂存列表。搜索、菜单和拖放期间有自动收起保护。改窗口几何时检查各屏 DPI、工作区和负坐标。改 Win32 调用时考虑 x86，`46628a9` 修复过窗口样式读写在 32 位 Windows 上的问题。
 - **局域网访问**。默认关闭，开启后随应用运行提供 HTTP 只读访问。默认端口 `17880`，浏览器入口为 `/`，WebDAV 客户端入口为 `/tray/`。使用设置页密码认证，用户名任意。已认证客户端可浏览已暂存文件夹的内容。
 
 ### 本地构建和验证
