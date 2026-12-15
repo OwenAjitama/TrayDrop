@@ -200,6 +200,11 @@ namespace TrayDrop.Views
             InitializeComponent();
             AddResizeGrips();
             SurfaceRoot.Language = LocalizationService.LanguageTag;
+            if (LocalizationService.IsRightToLeft)
+            {
+                // Mirror the contents without reversing the physically docked arrows.
+                TrayContentRoot.FlowDirection = FlowDirection.RightToLeft;
+            }
             Title = LocalizationService.T(Title);
             _traySurfaceVisual = ElementCompositionPreview.GetElementVisual(TraySurface);
             _trayContentVisual = ElementCompositionPreview.GetElementVisual(TrayContentRoot);

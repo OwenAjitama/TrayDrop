@@ -43,6 +43,10 @@ namespace TrayDrop.Views
             _isLoading = true;
             InitializeComponent();
             SettingsContent.Language = LocalizationService.LanguageTag;
+            if (LocalizationService.IsRightToLeft)
+            {
+                SettingsContent.FlowDirection = FlowDirection.RightToLeft;
+            }
             foreach (var (tag, name) in LocalizationService.Languages)
             {
                 LanguageComboBox.Items.Add(new ComboBoxItem

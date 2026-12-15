@@ -23,7 +23,10 @@ namespace TrayDrop.Services
         {
             _dispatcherQueue = dispatcherQueue;
 
-            _contextMenu = new ContextMenuStrip();
+            _contextMenu = new ContextMenuStrip
+            {
+                RightToLeft = LocalizationService.IsRightToLeft ? RightToLeft.Yes : RightToLeft.No
+            };
             _contextMenu.Items.Add(CreateMenuItem(LocalizationService.T("显示 TrayDrop"), showTrayPreview));
             _contextMenu.Items.Add(CreateMenuItem(LocalizationService.T("隐藏 TrayDrop"), hideTrayPreview));
             _contextMenu.Items.Add(CreateMenuItem(LocalizationService.T("设置"), showSettings));

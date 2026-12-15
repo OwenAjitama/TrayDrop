@@ -347,13 +347,16 @@ namespace TrayDrop.Services
             var builder = new StringBuilder();
             builder.Append("<!doctype html><html lang=\"")
                 .Append(WebUtility.HtmlEncode(LocalizationService.LanguageTag))
-                .Append("\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>TrayDrop</title>");
+                .Append(LocalizationService.IsRightToLeft ? "\" dir=\"rtl\">" : "\">")
+                .Append("<head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>TrayDrop</title>");
             builder.Append("<style>body{font:16px system-ui;margin:2rem;max-width:56rem}a{display:block;padding:.55rem 0;color:#1666c5;text-decoration:none}small{color:#666}</style>");
             builder.Append("</head><body><h1>").Append(WebUtility.HtmlEncode(LocalizationService.T("TrayDrop 暂存文件")))
                 .Append("</h1><small>").Append(WebUtility.HtmlEncode(LocalizationService.T("局域网只读访问"))).Append("</small>");
             if (!string.IsNullOrEmpty(path))
             {
-                builder.Append("<a href=\"/tray/\">← ").Append(WebUtility.HtmlEncode(LocalizationService.T("返回暂存列表"))).Append("</a>");
+                builder.Append("<a href=\"/tray/\">")
+                    .Append(LocalizationService.IsRightToLeft ? "→ " : "← ")
+                    .Append(WebUtility.HtmlEncode(LocalizationService.T("返回暂存列表"))).Append("</a>");
             }
 
             foreach (var entry in entries)

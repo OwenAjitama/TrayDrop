@@ -17,7 +17,12 @@ namespace TrayDrop.Views
         public WelcomeWindow()
         {
             InitializeComponent();
-            ((FrameworkElement)Content).Language = LocalizationService.LanguageTag;
+            var root = (FrameworkElement)Content;
+            root.Language = LocalizationService.LanguageTag;
+            if (LocalizationService.IsRightToLeft)
+            {
+                root.FlowDirection = FlowDirection.RightToLeft;
+            }
             Title = LocalizationService.T(Title);
 
             var windowHandle = WindowNative.GetWindowHandle(this);

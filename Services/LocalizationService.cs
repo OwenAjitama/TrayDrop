@@ -22,13 +22,25 @@ namespace TrayDrop.Services
             ("ru", "Русский"),
             ("uk", "Українська"),
             ("ko", "한국어"),
-            ("ja", "日本語")
+            ("ja", "日本語"),
+            ("pt-BR", "Português (Brasil)"),
+            ("it", "Italiano"),
+            ("nl", "Nederlands"),
+            ("pl", "Polski"),
+            ("tr", "Türkçe"),
+            ("id", "Bahasa Indonesia"),
+            ("vi", "Tiếng Việt"),
+            ("th", "ไทย"),
+            ("ar", "العربية"),
+            ("hi", "हिन्दी"),
+            ("bn", "বাংলা")
         });
 
         private static IReadOnlyDictionary<string, string> _translations = new Dictionary<string, string>();
         private static CultureInfo _formatCulture = CultureInfo.CurrentCulture;
         public static string Preference { get; private set; } = SystemLanguage;
         public static string LanguageTag { get; private set; } = DefaultLanguage;
+        public static bool IsRightToLeft => CultureInfo.GetCultureInfo(LanguageTag).TextInfo.IsRightToLeft;
 
         public static string NormalizePreference(string? tag)
         {
@@ -66,6 +78,10 @@ namespace TrayDrop.Services
                 if (supported != SystemLanguage)
                 {
                     return supported;
+                }
+                if (current.Name == "pt")
+                {
+                    return "pt-BR";
                 }
             }
 
