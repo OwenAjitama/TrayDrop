@@ -26,7 +26,7 @@ namespace TrayDrop.Views
         private Func<Task>? _operationAction;
         private string? _exportLocation;
 
-        internal bool KeepsTrayOpen => _isChoosingFiles || _isExporting ||
+        internal bool KeepsTrayOpen => _isChoosingFiles || _isExporting || _isUserResizing ||
             (_isNavigatingWithKeyboard && _isExpanded && GetForegroundWindow() == _windowHandle &&
                 SurfaceRoot.XamlRoot is { } root && FocusManager.GetFocusedElement(root) is not null);
 

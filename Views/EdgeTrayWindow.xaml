@@ -51,20 +51,19 @@
             x:Name="CollapsedHandleRoot"
             Background="#00000000"
             Canvas.ZIndex="10">
-            <Border
-                x:Name="CollapsedHandlePill"
-                UseLayoutRounding="True"
-                CornerRadius="12"
-                Background="{ThemeResource CollapsedHandleFillBrush}"
-                BorderThickness="0"
-                Opacity="1">
+            <Grid x:Name="CollapsedHandlePill" UseLayoutRounding="True">
+                <Rectangle
+                    x:Name="CollapsedHandleFill"
+                    Fill="{ThemeResource CollapsedHandleFillBrush}"
+                    RadiusX="12"
+                    RadiusY="12" />
                 <FontIcon
                     x:Name="CollapsedHandleIcon"
                     FontFamily="Segoe Fluent Icons"
                     FontSize="20"
                     Foreground="{ThemeResource CollapsedHandleGlyphBrush}"
                     Glyph="&#xE76B;" />
-            </Border>
+            </Grid>
         </Grid>
 
         <Grid
@@ -72,11 +71,12 @@
             Background="Transparent"
             Opacity="0"
             Visibility="Collapsed">
-            <SystemBackdropElement
-                x:Name="TrayBackdrop"
-                CornerRadius="24"
-                IsHitTestVisible="False"
-                Visibility="Collapsed" />
+            <Grid x:Name="TrayBackdropClip" IsHitTestVisible="False" Visibility="Collapsed">
+                <SystemBackdropElement x:Name="TrayBackdrop" CornerRadius="24" />
+            </Grid>
+            <Canvas IsHitTestVisible="False">
+                <Path x:Name="TrayEdge" Visibility="Collapsed" />
+            </Canvas>
 
             <Grid x:Name="TrayContentRoot" Margin="12,10,12,14" RowSpacing="14">
                 <Grid.RowDefinitions>
@@ -671,30 +671,8 @@
                         </InfoBar.ActionButton>
                     </InfoBar>
                 </StackPanel>
-
-                <Border
-                    x:Name="TopResizeZone"
-                    Grid.RowSpan="3"
-                    Height="4"
-                    Margin="-16,-10,-16,0"
-                    Background="Transparent"
-                    VerticalAlignment="Top"
-                    PointerPressed="OnVerticalResizePointerPressed"
-                    PointerMoved="OnVerticalResizePointerMoved"
-                    PointerReleased="OnVerticalResizePointerReleased"
-                    PointerCanceled="OnVerticalResizePointerReleased" />
-                <Border
-                    x:Name="BottomResizeZone"
-                    Grid.RowSpan="3"
-                    Height="6"
-                    Margin="-16,0,-16,-16"
-                    Background="Transparent"
-                    VerticalAlignment="Bottom"
-                    PointerPressed="OnVerticalResizePointerPressed"
-                    PointerMoved="OnVerticalResizePointerMoved"
-                    PointerReleased="OnVerticalResizePointerReleased"
-                    PointerCanceled="OnVerticalResizePointerReleased" />
             </Grid>
+            <Grid x:Name="ResizeGrips" Visibility="Collapsed" />
         </Grid>
     </Grid>
 </Window>
