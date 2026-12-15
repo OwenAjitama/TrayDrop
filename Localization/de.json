@@ -190,5 +190,12 @@
   "局域网只读访问": "Lesezugriff im lokalen Netzwerk",
   "返回暂存列表": "Zurück zur Dateiliste",
   "未命名项目": "Unbenanntes Element",
-  "通过浏览器或文件管理器访问暂存文件": "Greifen Sie im Browser oder Dateimanager auf Dateien in der Ablage zu."
+  "通过浏览器或文件管理器访问暂存文件": "Greifen Sie im Browser oder Dateimanager auf Dateien in der Ablage zu.",
+  "托盘材质": "Ablagematerial",
+  "纯色": "Volltonfarbe",
+  "亚克力": "Acryl",
+  "薄亚克力": "Dünnes Acryl",
+  "云母": "Mica",
+  "云母 Alt": "Mica Alt",
+  "所选材质不可用时，托盘会使用跟随系统主题的纯色。": "Falls das gewählte Material nicht verfügbar ist, verwendet die Ablage eine Volltonfarbe passend zum Windows-Design."
 }

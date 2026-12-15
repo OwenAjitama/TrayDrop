@@ -81,6 +81,15 @@ namespace TrayDrop.Views
             }
 
             UpdateLanguageRestartHint(settings.DisplayLanguage);
+            foreach (ComboBoxItem item in TrayMaterialComboBox.Items)
+            {
+                if (item.Tag is string tag && tag == settings.TrayMaterial)
+                {
+                    TrayMaterialComboBox.SelectedItem = item;
+                    break;
+                }
+            }
+
             SelectSide(settings.DockEdge);
             OffsetSlider.Value = settings.IndicatorOffset;
             SelectPanelSizePreset(settings.PanelSizePreset);
@@ -100,6 +109,18 @@ namespace TrayDrop.Views
 
             _isLoading = false;
             _ = RefreshStartupStatusAsync();
+        }
+
+        private void OnTrayMaterialChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_isLoading || TrayMaterialComboBox.SelectedItem is not ComboBoxItem { Tag: string material })
+            {
+                return;
+            }
+
+            var updated = _settingsService.Current.Clone();
+            updated.TrayMaterial = material;
+            _settingsService.Save(updated);
         }
 
         private void OnLanguageSelectionChanged(object sender, SelectionChangedEventArgs e)

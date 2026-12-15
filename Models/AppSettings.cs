@@ -2,6 +2,10 @@ namespace TrayDrop.Models
 {
     public sealed class AppSettings
     {
+        public const string DefaultTrayMaterial = "Mica";
+
+        public string TrayMaterial { get; set; } = DefaultTrayMaterial;
+
         public string DisplayLanguage { get; set; } = "system";
 
         public string IndicatorSide { get; set; } = "Right";
@@ -57,6 +61,7 @@ namespace TrayDrop.Models
         {
             return new AppSettings
             {
+                TrayMaterial = TrayMaterial,
                 DisplayLanguage = DisplayLanguage,
                 IndicatorSide = IndicatorSide,
                 DockEdge = DockEdge,

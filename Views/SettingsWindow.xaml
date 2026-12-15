@@ -93,6 +93,21 @@
                         </StackPanel>
                         <StackPanel Spacing="6">
                             <ComboBox
+                                x:Name="TrayMaterialComboBox"
+                                Header="{loc:Translate Text='托盘材质'}"
+                                SelectionChanged="OnTrayMaterialChanged">
+                                <ComboBoxItem Content="{loc:Translate Text='纯色'}" Tag="Solid" />
+                                <ComboBoxItem Content="{loc:Translate Text='亚克力'}" Tag="Acrylic" />
+                                <ComboBoxItem Content="{loc:Translate Text='薄亚克力'}" Tag="ThinAcrylic" />
+                                <ComboBoxItem Content="{loc:Translate Text='云母'}" Tag="Mica" />
+                                <ComboBoxItem Content="{loc:Translate Text='云母 Alt'}" Tag="MicaAlt" />
+                            </ComboBox>
+                            <TextBlock
+                                Text="{loc:Translate Text='所选材质不可用时，托盘会使用跟随系统主题的纯色。'}"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                        <StackPanel Spacing="6">
+                            <ComboBox
                                 x:Name="LanguageComboBox"
                                 Header="{loc:Translate Text='显示语言'}"
                                 SelectionChanged="OnLanguageSelectionChanged" />

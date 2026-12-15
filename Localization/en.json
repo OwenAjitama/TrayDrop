@@ -190,5 +190,12 @@
   "局域网只读访问": "Read-only access on your local network",
   "返回暂存列表": "Back to tray",
   "未命名项目": "Unnamed item",
-  "通过浏览器或文件管理器访问暂存文件": "Access tray files from a browser or file manager."
+  "通过浏览器或文件管理器访问暂存文件": "Access tray files from a browser or file manager.",
+  "托盘材质": "Tray material",
+  "纯色": "Solid color",
+  "亚克力": "Acrylic",
+  "薄亚克力": "Thin Acrylic",
+  "云母": "Mica",
+  "云母 Alt": "Mica Alt",
+  "所选材质不可用时，托盘会使用跟随系统主题的纯色。": "If the selected material is unavailable, the tray uses a solid color that follows the Windows theme."
 }

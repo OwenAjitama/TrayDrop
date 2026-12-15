@@ -119,6 +119,9 @@ namespace TrayDrop.Services
 
             return new AppSettings
             {
+                TrayMaterial = settings.TrayMaterial is "Solid" or "Acrylic" or "ThinAcrylic" or "Mica" or "MicaAlt"
+                    ? settings.TrayMaterial
+                    : AppSettings.DefaultTrayMaterial,
                 DisplayLanguage = LocalizationService.NormalizePreference(settings.DisplayLanguage),
                 IndicatorSide = side,
                 DockEdge = side,

@@ -190,5 +190,12 @@
   "局域网只读访问": "Accès en lecture seule sur le réseau local",
   "返回暂存列表": "Retour à la liste",
   "未命名项目": "Élément sans nom",
-  "通过浏览器或文件管理器访问暂存文件": "Accédez aux fichiers du panneau depuis un navigateur ou un gestionnaire de fichiers."
+  "通过浏览器或文件管理器访问暂存文件": "Accédez aux fichiers du panneau depuis un navigateur ou un gestionnaire de fichiers.",
+  "托盘材质": "Matériau du panneau",
+  "纯色": "Couleur unie",
+  "亚克力": "Acrylique",
+  "薄亚克力": "Acrylique fin",
+  "云母": "Mica",
+  "云母 Alt": "Mica Alt",
+  "所选材质不可用时，托盘会使用跟随系统主题的纯色。": "Si le matériau choisi est indisponible, le panneau utilise une couleur unie adaptée au thème Windows."
 }

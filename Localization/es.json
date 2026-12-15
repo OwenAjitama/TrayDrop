@@ -190,5 +190,12 @@
   "局域网只读访问": "Acceso de solo lectura en la red local",
   "返回暂存列表": "Volver a la lista",
   "未命名项目": "Elemento sin nombre",
-  "通过浏览器或文件管理器访问暂存文件": "Accede a los archivos de la bandeja desde un navegador o un gestor de archivos."
+  "通过浏览器或文件管理器访问暂存文件": "Accede a los archivos de la bandeja desde un navegador o un gestor de archivos.",
+  "托盘材质": "Material de la bandeja",
+  "纯色": "Color sólido",
+  "亚克力": "Acrílico",
+  "薄亚克力": "Acrílico fino",
+  "云母": "Mica",
+  "云母 Alt": "Mica Alt",
+  "所选材质不可用时，托盘会使用跟随系统主题的纯色。": "Si el material seleccionado no está disponible, la bandeja usa un color sólido que sigue el tema de Windows."
 }

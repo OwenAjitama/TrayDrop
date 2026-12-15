@@ -14,6 +14,7 @@
         x:Name="SurfaceRoot"
         AllowDrop="True"
         UseLayoutRounding="True"
+        KeyboardAcceleratorPlacementMode="Hidden"
         Background="Transparent">
         <Grid.KeyboardAccelerators>
             <KeyboardAccelerator Key="F" Modifiers="Control" Invoked="OnFindAcceleratorInvoked" />
@@ -66,15 +67,18 @@
             </Border>
         </Grid>
 
-        <Border
+        <Grid
             x:Name="TraySurface"
-            Padding="12,10,12,14"
             Background="Transparent"
-            CornerRadius="22"
-            BorderThickness="0"
             Opacity="0"
             Visibility="Collapsed">
-            <Grid x:Name="TrayContentRoot" RowSpacing="14">
+            <SystemBackdropElement
+                x:Name="TrayBackdrop"
+                CornerRadius="24"
+                IsHitTestVisible="False"
+                Visibility="Collapsed" />
+
+            <Grid x:Name="TrayContentRoot" Margin="12,10,12,14" RowSpacing="14">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
@@ -85,18 +89,14 @@
                     x:Name="DropStateTint"
                     Grid.RowSpan="3"
                     Margin="-12,-10,-12,-14"
-                    CornerRadius="22"
                     Background="{ThemeResource AccentFillColorSecondaryBrush}"
                     Opacity="0" />
 
                 <Border
                     x:Name="DockPreviewOverlay"
                     Grid.RowSpan="3"
-                    Margin="-12,-10,-12,-14"
-                    CornerRadius="22"
-                    Background="{ThemeResource AccentFillColorTertiaryBrush}"
-                    BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
-                    BorderThickness="2"
+                    Background="{ThemeResource AccentFillColorDefaultBrush}"
+                    CornerRadius="2"
                     Opacity="0"
                     IsHitTestVisible="False" />
 
@@ -713,6 +713,6 @@
                     PointerReleased="OnVerticalResizePointerReleased"
                     PointerCanceled="OnVerticalResizePointerReleased" />
             </Grid>
-        </Border>
+        </Grid>
     </Grid>
 </Window>
