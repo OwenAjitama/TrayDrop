@@ -9,6 +9,7 @@ namespace TrayDrop.Services
 {
     public sealed class AppSettingsService
     {
+        private const int CurrentTrayMaterialSettingsVersion = 1;
         private readonly string _settingsPath;
 
         public AppSettingsService()
@@ -66,6 +67,13 @@ namespace TrayDrop.Services
                     var settings = JsonSerializer.Deserialize<AppSettings>(json);
                     if (settings is not null)
                     {
+                        // Existing settings files predate the new material default.
+                        // The next save records the version along with any new choice.
+                        if (settings.TrayMaterialSettingsVersion < CurrentTrayMaterialSettingsVersion)
+                        {
+                            settings.TrayMaterial = AppSettings.DefaultTrayMaterial;
+                        }
+
                         return Sanitize(settings);
                     }
                 }
@@ -75,7 +83,7 @@ namespace TrayDrop.Services
                 // Fall back to defaults if the file is missing, invalid, or inaccessible.
             }
 
-            return new AppSettings();
+            return new AppSettings { TrayMaterialSettingsVersion = CurrentTrayMaterialSettingsVersion };
         }
 
         private static void TryMigrateLegacySettings(string destinationPath)
@@ -122,6 +130,7 @@ namespace TrayDrop.Services
                 TrayMaterial = settings.TrayMaterial is "Solid" or "Acrylic" or "ThinAcrylic" or "Mica" or "MicaAlt"
                     ? settings.TrayMaterial
                     : AppSettings.DefaultTrayMaterial,
+                TrayMaterialSettingsVersion = Math.Max(settings.TrayMaterialSettingsVersion, CurrentTrayMaterialSettingsVersion),
                 DisplayLanguage = LocalizationService.NormalizePreference(settings.DisplayLanguage),
                 IndicatorSide = side,
                 DockEdge = side,
