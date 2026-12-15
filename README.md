@@ -2,7 +2,7 @@
 <h1 align="center">TrayDrop</h1>
 <p align="center">拖进屏幕边缘，随时取用。为跨窗口拖放准备的 Windows 文件暂存栏。</p>
 <p align="center">
-  <a href="https://github.com/Owenbigmilk/TrayDrop/releases/latest"><strong>下载 Windows 版</strong></a> ·
+  <a href="https://github.com/OwenAjitama/TrayDrop/releases/latest"><strong>下载 Windows 版</strong></a> ·
   <a href="https://apps.microsoft.com/detail/9nv3dfq8d914">Microsoft Store</a> ·
   <a href="docs/README.en.md">English</a> ·
   <a href="LICENSE">MIT</a>
@@ -18,7 +18,7 @@
 
 ## 安装
 
-支持 Windows 10 1809（内部版本 17763）及更新版本，包括 Windows 11。在 **设置 → 系统 → 关于 → 系统类型** 中查看处理器架构，再到 [GitHub Releases](https://github.com/Owenbigmilk/TrayDrop/releases/latest) 选取相应文件。
+支持 Windows 10 1809（内部版本 17763）及更新版本，包括 Windows 11。在 **设置 → 系统 → 关于 → 系统类型** 中查看处理器架构，再到 [GitHub Releases](https://github.com/OwenAjitama/TrayDrop/releases/latest) 选取相应文件。
 
 | 架构 | 适用电脑 | 下载文件 |
 | --- | --- | --- |
@@ -71,9 +71,11 @@ GitHub 安装包尚未做 Authenticode 签名，Windows 可能显示 SmartScreen
 
 ### 本地构建和验证
 
-在 Windows 仓库根目录使用 .NET 8 或更新版本的 SDK。目标框架为 `net8.0-windows10.0.19041.0`，声明的最低系统版本为 Windows 10 1809。日常改动可先编译 x64 非打包版：
+在 Windows 仓库根目录使用 .NET 8 或更新版本的 SDK。目标框架为 `net8.0-windows10.0.19041.0`，声明的最低系统版本为 Windows 10 1809。首次构建可先克隆仓库，再编译 x64 非打包版。
 
 ```powershell
+git clone https://github.com/OwenAjitama/TrayDrop.git
+cd TrayDrop
 dotnet build .\TrayDrop.csproj -c Debug -r win-x64 -p:Platform=x64 -p:WindowsPackageType=None -p:WindowsAppSDKSelfContained=true -p:PublishProfile= --nologo
 ```
 
@@ -105,6 +107,6 @@ GitHub 发行包自带运行时。发布脚本使用 PowerShell 7，生成安装
 
 ## 反馈
 
-可通过 [GitHub Issues](https://github.com/Owenbigmilk/TrayDrop/issues) 报告问题。请附上 Windows 版本、TrayDrop 版本、安装类型和复现步骤，提交截图前请检查文件名和路径。
+可通过 [GitHub Issues](https://github.com/OwenAjitama/TrayDrop/issues) 报告问题。请附上 Windows 版本、TrayDrop 版本、安装类型和复现步骤，提交截图前请检查文件名和路径。
 
 TrayDrop 由 Owen Junwei Wen 开发，采用 [MIT 许可证](LICENSE)。
